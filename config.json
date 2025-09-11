@@ -1,6 +1,9 @@
 {
-  "Documents": [".pdf", ".docx", ".txt"],
-  "Images": [".jpg", ".jpeg", ".png"],
-  "Videos": [".mp4", ".mkv"],
+  "Documents": [".pdf", ".docx", ".txt", ".xls", ".xlsx", ".pptx"],
+  "Images": [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".svg"],
+  "Videos": [".mp4", ".avi", ".mov", ".mkv"],
+  "Music": [".mp3", ".wav", ".aac"],
+  "Archives": [".zip", ".rar", ".tar", ".gz"],
+  "Scripts": [".py", ".js", ".sh", ".bat"],
   "Others": []
 }

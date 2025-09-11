@@ -1,0 +1,11 @@
+2025-09-11 20:36:10,205 - INFO - Moved: kyare.docx -> Empty
+2025-09-11 20:36:10,205 - INFO - Moved: notes.txt -> Documents
+2025-09-11 20:36:10,210 - INFO - Moved: odd.txt -> Empty
+2025-09-11 20:36:10,211 - INFO - Moved: photo.jpg -> Empty
+2025-09-11 20:36:10,211 - INFO - Moved: salary.xlsx -> Documents
+2025-09-11 20:36:10,212 - INFO - Moved: sample.docx -> Documents
+2025-09-11 20:36:10,219 - INFO - Moved: test.docx -> Documents
+2025-09-11 20:36:10,219 - INFO - Moved: video.mp4 -> Empty
+2025-09-11 20:36:10,219 - INFO - Moved: yup.py -> Scripts
+2025-09-11 20:36:10,226 - INFO - Moved: zipzapzup.zip -> Archives
+2025-09-11 20:37:01,444 - INFO - Duplicate detected. Renamed and moved: notes.txt -> c:\Users\darsh\OneDrive\Desktop\File-organizer\target_folder\Documents\notes_1.txt
