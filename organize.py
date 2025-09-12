@@ -2,15 +2,18 @@ import os
 import shutil
 import json
 import logging
+import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
 
 # Load categories from config.json
 with open("config.json") as f:
     CATEGORIES = json.load(f)
 
-# Configure logging
 logging.basicConfig(filename="organizer.log",
                     level=logging.INFO,
                     format="%(asctime)s - %(levelname)s - %(message)s")
+
+undo_moves = []
 
 def get_category(ext):
     for category, exts in CATEGORIES.items():
@@ -46,11 +49,15 @@ def safe_move(src, dest):
 
 def organize_files(source_directory, destination_directory, preview_only=False):
     if not os.path.exists(source_directory):
-        print("Source folder does not exist.")
+        messagebox.showerror("Error", "Source folder does not exist.")
         return
 
     all_files = list(find_files_recursive(source_directory))
     moves = []
+
+    empty_count = 0
+    duplicate_count = 0
+    total_moved = 0
 
     for filepath in all_files:
         if not os.path.isfile(filepath):
@@ -58,6 +65,7 @@ def organize_files(source_directory, destination_directory, preview_only=False):
         size = os.path.getsize(filepath)
         if size == 0:
             category = "Empty"
+            empty_count += 1
         else:
             _, ext = os.path.splitext(filepath)
             category = get_category(ext)
@@ -72,38 +80,93 @@ def organize_files(source_directory, destination_directory, preview_only=False):
         os.makedirs(os.path.join(destination_directory, category), exist_ok=True)
 
     if preview_only:
-        print("\nPreview — Files to be moved:")
-        for filepath, category in moves:
-            print(f"{filepath} -> {category}")
+        preview_text = "\n".join([f"{os.path.basename(filepath)} → {category}" for filepath, category in moves])
+        messagebox.showinfo("Preview — Files to be moved:", preview_text)
         return
 
-    for filepath, category in moves:
+    # Progress bar setup
+    progress["maximum"] = len(moves)
+    undo_moves.clear()
+
+    for idx, (filepath, category) in enumerate(moves):
         filename = os.path.basename(filepath)
         dest_folder = os.path.join(destination_directory, category)
         dest_path = os.path.join(dest_folder, filename)
         try:
             # Detect duplicate and rename
+            original = filepath
             if os.path.exists(dest_path):
                 new_dest = safe_move(filepath, dest_path)
                 logging.info(f"Duplicate detected. Renamed and moved: {filename} -> {new_dest}")
+                duplicate_count += 1
+                moved_to = new_dest
             else:
                 shutil.move(filepath, dest_path)
                 logging.info(f"Moved: {filename} -> {category}")
+                moved_to = dest_path
+            undo_moves.append((moved_to, original))  # For undo
+            total_moved += 1
         except Exception as e:
             logging.error(f"Failed to move {filename}: {e}")
+        progress["value"] = idx + 1
+        status_var.set(f"Moving {filename} ({idx+1}/{len(moves)})")
+        root.update_idletasks()
+    status_var.set("Done!")
+    summary = (
+        f"Total files organized: {total_moved}\n"
+        f"Empty files sent to 'Empty': {empty_count}\n"
+        f"Duplicates renamed: {duplicate_count}\n\n"
+        f"See 'organizer.log' for details."
+    )
+    messagebox.showinfo("Organization Summary", summary)
 
+def undo_last_organize():
+    if not undo_moves:
+        messagebox.showwarning("Undo", "No organize operation to undo.")
+        return
+    for moved_to, original in reversed(undo_moves):
+        if os.path.exists(moved_to):
+            try:
+                shutil.move(moved_to, original)
+            except Exception as e:
+                logging.error(f"Undo failed for {moved_to}: {e}")
+    undo_moves.clear()
+    messagebox.showinfo("Undo", "Moved files restored to original locations.")
+
+# GUI Setup
+root = tk.Tk()
+root.title("🗂 File Organizer Pro")
+root.geometry("650x400")
+root.resizable(False, False)
+
+style = ttk.Style(root)
+style.theme_use("clam")
+
+# Source Folder
+tk.Label(root, text="Source Folder:", font=("Arial", 11)).pack(pady=(15, 0))
+source_entry = tk.Entry(root, width=70)
+source_entry.pack(pady=5)
+tk.Button(root, text="📁 Browse", command=lambda: source_entry.insert(0, filedialog.askdirectory()), bg="#4CAF50", fg="white").pack()
+
+# Target Folder
+tk.Label(root, text="Target Folder:", font=("Arial", 11)).pack(pady=(15, 0))
+target_entry = tk.Entry(root, width=70)
+target_entry.pack(pady=5)
+tk.Button(root, text="📁 Browse", command=lambda: target_entry.insert(0, filedialog.askdirectory()), bg="#4CAF50", fg="white").pack()
+
+# Progress Bar and Status
+progress = ttk.Progressbar(root, orient="horizontal", length=500, mode="determinate")
+progress.pack(pady=15)
+status_var = tk.StringVar()
+tk.Label(root, textvariable=status_var, font=("Arial", 10), fg="#333").pack()
+
+# Action Buttons
+btn_frame = tk.Frame(root)
+btn_frame.pack(pady=15)
+tk.Button(btn_frame, text="👀 Preview Moves", command=lambda: organize_files(source_entry.get(), target_entry.get(), preview_only=True), bg="#FFC107", fg="black", width=20).grid(row=0, column=0, padx=10)
+tk.Button(btn_frame, text="🚀 Organize Files", command=lambda: organize_files(source_entry.get(), target_entry.get(), preview_only=False), bg="#2196F3", fg="white", width=20).grid(row=0, column=1, padx=10)
+tk.Button(btn_frame, text="↩️ Undo Last Organize", command=undo_last_organize, bg="#FF5252", fg="white", width=20).grid(row=0, column=2, padx=10)
+
+# Launch
 if __name__ == "__main__":
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    source_folder = os.path.join(base_dir, "messed_files")
-    target_folder = os.path.join(base_dir, "target_folder")
-
-    # Make sure target_folder exists
-    os.makedirs(target_folder, exist_ok=True)
-
-    print(f"Organizing files from '{source_folder}' into '{target_folder}'...")
-
-    preview = input("Show preview before moving files? (y/n): ").strip().lower() == "y"
-    organize_files(source_folder, target_folder, preview_only=preview)
-
-    if not preview:
-        print("Organizing complete. Check organizer.log for details.")
+    root.mainloop()
