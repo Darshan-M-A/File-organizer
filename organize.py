@@ -4,6 +4,7 @@ import json
 import logging
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+from organizer_core import organize_files, undo_last_organize
 
 with open("config.json") as f:
     CATEGORIES = json.load(f)
@@ -13,6 +14,10 @@ logging.basicConfig(filename="organizer.log",
                     format="%(asctime)s - %(levelname)s - %(message)s")
 
 undo_moves = []
+
+def browse(entry):
+    entry.delete(0, tk.END)
+    entry.insert(0, filedialog.askdirectory())
 
 def get_category(ext):
     for category, exts in CATEGORIES.items():
@@ -52,90 +57,33 @@ def log_to_console(message):
     console_text.see(tk.END)
     console_text.config(state='disabled')
 
-def organize_files(source_directory, destination_directory, preview_only=False):
-    if not os.path.exists(source_directory):
-        messagebox.showerror("Error", "Source folder does not exist.")
-        return
-    all_files = list(find_files_recursive(source_directory))
-    moves = []
-    empty_count = 0
-    duplicate_count = 0
-    total_moved = 0
-    for filepath in all_files:
-        if not os.path.isfile(filepath):
-            continue
-        size = os.path.getsize(filepath)
-        if size == 0:
-            category = "Empty"
-            empty_count += 1
-        else:
-            _, ext = os.path.splitext(filepath)
-            category = get_category(ext)
-        moves.append((filepath, category))
-    categories_used = set([cat for _, cat in moves])
-    if "Empty" in categories_used:
-        categories_used.add("Empty")
-    for category in categories_used:
-        os.makedirs(os.path.join(destination_directory, category), exist_ok=True)
-    if preview_only:
-        preview_text = "\n".join([f"{os.path.basename(filepath)} → {category}" for filepath, category in moves])
-        messagebox.showinfo("Preview — Files to be moved:", preview_text)
-        return
-    progress["maximum"] = len(moves)
-    undo_moves.clear()
-    console_text.config(state='normal')
-    console_text.delete("1.0", tk.END)
-    console_text.config(state='disabled')
-    for idx, (filepath, category) in enumerate(moves):
-        filename = os.path.basename(filepath)
-        dest_folder = os.path.join(destination_directory, category)
-        dest_path = os.path.join(dest_folder, filename)
-        try:
-            original = filepath
-            if os.path.exists(dest_path):
-                new_dest = safe_move(filepath, dest_path)
-                logging.info(f"Duplicate detected. Renamed and moved: {filename} -> {new_dest}")
-                log_to_console(f"Renamed & Moved: {filename} → {category}")
-                duplicate_count += 1
-                moved_to = new_dest
-            else:
-                shutil.move(filepath, dest_path)
-                logging.info(f"Moved: {filename} -> {category}")
-                log_to_console(f"Moved: {filename} → {category}")
-                moved_to = dest_path
-            undo_moves.append((moved_to, original))
-            total_moved += 1
-        except Exception as e:
-            logging.error(f"Failed to move {filename}: {e}")
-            log_to_console(f"Error moving {filename}: {e}")
-        progress["value"] = idx + 1
-        status_var.set(f"Moving {filename} ({idx+1}/{len(moves)})")
-        status_label.config(fg="#2196F3")
-        root.update_idletasks()
-    status_var.set("Done!")
-    status_label.config(fg="#228B22")
-    summary = (
-        f"Total files organized: {total_moved}\n"
-        f"Empty files sent to 'Empty': {empty_count}\n"
-        f"Duplicates renamed: {duplicate_count}\n\n"
-        f"See 'organizer.log' for details."
-    )
-    messagebox.showinfo("Organization Summary", summary)
+# Wrappers to connect GUI to core logic
 
-def undo_last_organize():
-    if not undo_moves:
-        messagebox.showwarning("Undo", "No organize operation to undo.")
+def gui_organize_files(source, target, preview_only=False):
+
+    if not source.strip():
+        messagebox.showerror("Error", "Please select a Source folder.")
         return
-    for moved_to, original in reversed(undo_moves):
-        if os.path.exists(moved_to):
-            try:
-                shutil.move(moved_to, original)
-                log_to_console(f"Undo: {os.path.basename(moved_to)} moved back.")
-            except Exception as e:
-                logging.error(f"Undo failed for {moved_to}: {e}")
-                log_to_console(f"Undo failed: {moved_to} → {e}")
-    undo_moves.clear()
-    messagebox.showinfo("Undo", "Moved files restored to original locations.")
+    if not target.strip():
+        messagebox.showerror("Error", "Please select a Target folder.")
+        return
+    organize_files(
+        source,
+        target,
+        log_callback=log_to_console,
+        status_callback=lambda msg, color=None: (status_var.set(msg), status_label.config(fg=color or "#2196F3")),
+        progress_callback=gui_progress_callback,
+        preview_only=preview_only
+    )
+
+def gui_progress_callback(action, value):
+    if action == "set_max":
+        progress["maximum"] = value
+    elif action == "set_value":
+        progress["value"] = value
+
+def gui_undo_last_organize():
+    undo_last_organize(log_callback=log_to_console)
 
 def apply_theme(is_dark):
     colors = {
@@ -195,12 +143,12 @@ toggle_switch.pack(side="left")
 tk.Label(root, text="Source Folder:", font=("Arial", 11)).pack(pady=(15, 0))
 source_entry = tk.Entry(root, width=80)
 source_entry.pack(pady=5)
-tk.Button(root, text="📁 Browse", command=lambda: source_entry.insert(0, filedialog.askdirectory()), bg="#4CAF50", fg="white").pack()
+tk.Button(root, text="📁 Browse", command=lambda: browse(source_entry), bg="#4CAF50", fg="white").pack()
 
 tk.Label(root, text="Target Folder:", font=("Arial", 11)).pack(pady=(15, 0))
 target_entry = tk.Entry(root, width=80)
 target_entry.pack(pady=5)
-tk.Button(root, text="📁 Browse", command=lambda: target_entry.insert(0, filedialog.askdirectory()), bg="#4CAF50", fg="white").pack()
+tk.Button(root, text="📁 Browse", command=lambda: browse(target_entry), bg="#4CAF50", fg="white").pack()
 
 progress = ttk.Progressbar(root, orient="horizontal", length=500, mode="determinate", style="green.Horizontal.TProgressbar")
 progress.pack(pady=10)
@@ -210,9 +158,9 @@ status_label.pack()
 
 btn_frame = tk.Frame(root)
 btn_frame.pack(pady=10)
-tk.Button(btn_frame, text="👀 Preview Moves", command=lambda: organize_files(source_entry.get(), target_entry.get(), preview_only=True), bg="#FFC107", fg="black", width=20).grid(row=0, column=0, padx=5)
-tk.Button(btn_frame, text="🚀 Organize Files", command=lambda: organize_files(source_entry.get(), target_entry.get(), preview_only=False), bg="#2196F3", fg="white", width=20).grid(row=0, column=1, padx=5)
-tk.Button(btn_frame, text="↩ Undo Last Organize", command=undo_last_organize, bg="#FF5252", fg="white", width=20).grid(row=0, column=2, padx=5)
+tk.Button(btn_frame, text="👀 Preview Moves", command=lambda: gui_organize_files(source_entry.get(), target_entry.get(), preview_only=True), bg="#FFC107", fg="black", width=20).grid(row=0, column=0, padx=5)
+tk.Button(btn_frame, text="🚀 Organize Files", command=lambda: gui_organize_files(source_entry.get(), target_entry.get(), preview_only=False), bg="#2196F3", fg="white", width=20).grid(row=0, column=1, padx=5)
+tk.Button(btn_frame, text="↩ Undo Last Organize", command=gui_undo_last_organize, bg="#FF5252", fg="white", width=20).grid(row=0, column=2, padx=5)
 
 tk.Label(root, text="Console Output:", font=("Arial", 10)).pack(pady=(5, 0))
 console_text = tk.Text(root, height=8, width=90, state='disabled', bg="white")
