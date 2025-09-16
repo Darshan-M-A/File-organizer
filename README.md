@@ -72,7 +72,7 @@ Run the GUI:
 
 ## 🖼 Screenshots
 
-![MainMode](./imgs/mainmode.png)
+![MainMode](./imgs/lightmode.png)
 
 ![DarkMode](./imgs/darkmode.png)
 
