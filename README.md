@@ -39,8 +39,8 @@ A professional-grade Python desktop application for intelligent file organizatio
 ### From Source
 ```bash
 # Clone the repository
-git clone https://github.com/fileorganizerpro/file-organizer-pro.git
-cd file-organizer-pro
+git clone https://github.com/Darshan-M-A/File-organizer.git
+cd File-organizer
 
 # Install dependencies
 pip install -r requirements.txt
@@ -144,8 +144,8 @@ Supported providers:
 ## 📁 Project Structure
 
 ```
-file-organizer-pro/
-├── main.py                 # Application entry point
+file-organizer/
+├── organize.py                 # Application entry point
 ├── requirements.txt        # Python dependencies
 ├── setup.py               # Package setup configuration
 ├── build_executable.py    # Executable building script
@@ -175,28 +175,8 @@ file-organizer-pro/
 │   └── settings.json     # Default settings
 ├── data/                  # Application data
 │   └── file_operations.db # SQLite database
-├── logs/                  # Log files
-│   └── app.log           # Application logs
-└── assets/                # Static assets
-    └── icons/            # Application icons
-        ├── app.ico       # Windows icon
-        ├── app.icns      # macOS icon
-        └── app.png       # Linux icon
 ```
 
-## 🧪 Testing
-
-Run the test suite:
-```bash
-# Install test dependencies
-pip install pytest pytest-cov
-
-# Run tests
-pytest tests/ -v
-
-# Run with coverage
-pytest tests/ -v --cov=. --cov-report=html
-```
 
 ## 🤝 Contributing
 
@@ -209,8 +189,8 @@ pytest tests/ -v --cov=. --cov-report=html
 ### Development Setup
 ```bash
 # Clone your fork
-git clone https://github.com/yourusername/file-organizer-pro.git
-cd file-organizer-pro
+git https://github.com/Darshan-M-A/File-organizer.git
+cd File-organizer
 
 # Install in development mode
 pip install -e .[dev]
@@ -219,9 +199,6 @@ pip install -e .[dev]
 pre-commit install
 ```
 
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🔧 Troubleshooting
 
@@ -249,9 +226,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ### Getting Help
 
-- **Issues**: Report bugs and request features on [GitHub Issues](https://github.com/fileorganizerpro/file-organizer-pro/issues)
-- **Documentation**: Full documentation at [docs.fileorganizerpro.com](https://docs.fileorganizerpro.com)
-- **Community**: Join discussions on [GitHub Discussions](https://github.com/fileorganizerpro/file-organizer-pro/discussions)
+- **Issues**: Report bugs and request features on [GitHub Issues](https://github.com/Darshan-M-A/File-organizer/issues)
 
 ## 🙏 Acknowledgments
 
