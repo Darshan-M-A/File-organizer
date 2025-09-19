@@ -1,0 +1,11 @@
+2025-09-19 17:53:28,417 - __main__ - INFO - Starting File Organizer Pro
+2025-09-19 17:54:51,680 - core.organizer - INFO - Counting files...
+2025-09-19 17:54:51,682 - core.organizer - INFO - Organizing: test_files
+2025-09-19 17:54:51,823 - core.organizer - INFO - Organization complete! Processed 11 files
+2025-09-19 18:50:34,714 - __main__ - INFO - Starting File Organizer Pro
+2025-09-19 20:14:43,516 - __main__ - INFO - Starting File Organizer Pro
+2025-09-19 20:27:37,390 - __main__ - INFO - Starting File Organizer Pro
+2025-09-19 20:28:02,628 - core.organizer - INFO - Counting files...
+2025-09-19 20:28:02,629 - core.organizer - INFO - Organizing: test_files
+2025-09-19 20:28:02,640 - core.organizer - INFO - Preview complete! 11 potential moves
+2025-09-19 20:29:52,419 - __main__ - INFO - Starting File Organizer Pro

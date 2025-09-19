@@ -1,0 +1,75 @@
+{
+  "theme": "dark",
+  "auto_organize": false,
+  "schedule_frequency": "daily",
+  "schedule_time": "09:00",
+  "watch_mode": false,
+  "conflict_resolution": "rename",
+  "organize_subdirs": false,
+  "backup_enabled": true,
+  "log_level": "INFO",
+  "categories": {
+    "Images": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".gif",
+      ".bmp",
+      ".tiff",
+      ".webp"
+    ],
+    "Videos": [
+      ".mp4",
+      ".avi",
+      ".mkv",
+      ".mov",
+      ".wmv",
+      ".flv",
+      ".webm"
+    ],
+    "Documents": [
+      ".pdf",
+      ".doc",
+      ".docx",
+      ".txt",
+      ".rtf",
+      ".odt",
+      ".xls",
+      ".xlsx"
+    ],
+    "Audio": [
+      ".mp3",
+      ".wav",
+      ".flac",
+      ".aac",
+      ".ogg",
+      ".m4a"
+    ],
+    "Archives": [
+      ".zip",
+      ".rar",
+      ".7z",
+      ".tar",
+      ".gz",
+      ".bz2"
+    ],
+    "Executables": [
+      ".exe",
+      ".msi",
+      ".dmg",
+      ".deb",
+      ".rpm",
+      ".app"
+    ]
+  },
+  "custom_rules": [],
+  "selected_folders": [
+    "D:/test_files"
+  ],
+  "window_geometry": "900x700+156+156",
+  "cloud_config": {
+    "enabled": false,
+    "provider": null,
+    "credentials": {}
+  }
+}
