@@ -22,10 +22,15 @@ from utils.hash_utils import DuplicateDetector
 class FileOrganizerApp:
     """Main application class with updated GUI"""
     
-    def __init__(self, config, database):
+    def __init__(self, config, database, security=None, scanner=None, current_user=None):
+
         self.config = config
         self.db = database
+        self.security = security
+        self.scanner = scanner
+        self.current_user = current_user
         self.logger = logging.getLogger(__name__)
+
         
         # Initialize core components
         self.organizer = FileOrganizer(config, database)
