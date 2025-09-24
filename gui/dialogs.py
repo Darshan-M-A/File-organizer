@@ -18,7 +18,7 @@ class SettingsDialog:
         self.config = config
         self.theme_manager = theme_manager
         self.result = False
-        self.dialog:Any = None
+        self.dialog: Optional[tk.Toplevel] = None  
         self._create_dialog()
     
     def _create_dialog(self):
@@ -197,9 +197,11 @@ class SettingsDialog:
         """Toggle schedule options based on auto-organize setting"""
         state = tk.NORMAL if self.auto_organize_var.get() else tk.DISABLED
         for child in self.schedule_frame.winfo_children():
-            # Only configure widgets that accept 'state'
-            if isinstance(child, (tk.Button, tk.Entry, tk.Checkbutton, tk.Radiobutton, tk.Spinbox, tk.Text)):
-                child.configure(state=state)
+            if hasattr(child, 'configure'):
+                try:
+                    child.configure()
+                except:
+                    pass
     
     def _apply(self):
         """Apply settings"""
@@ -225,14 +227,16 @@ class SettingsDialog:
             self.config.set('cloud_config', cloud_config)
             
             self.result = True
-            self.dialog.destroy()
+            if self.dialog is not None:
+                self.dialog.destroy()
             
         except Exception as e:
             messagebox.showerror("Error", f"Failed to save settings: {e}")
     
     def _cancel(self):
         """Cancel dialog"""
-        self.dialog.destroy()
+        if self.dialog is not None:
+            self.dialog.destroy()
 
 class CustomRulesDialog:
     """Dialog for managing custom organization rules"""
@@ -242,7 +246,8 @@ class CustomRulesDialog:
         self.config = config
         self.theme_manager = theme_manager
         self.result = False
-        self.rules = config.get('custom_rules', []).copy()
+        custom_rules = config.get('custom_rules', [])
+        self.rules = custom_rules.copy() if custom_rules else []
         self._create_dialog()
     
     def _create_dialog(self):
@@ -359,7 +364,7 @@ class CustomRulesDialog:
             self.rules.pop(index)
             self._refresh_rules_list()
     
-    def _show_rule_dialog(self, existing_rule=None):
+    def _show_rule_dialog(self, existing_rule =None):
         """Show rule creation/editing dialog"""
         dialog = RuleEditDialog(self.dialog, self.theme_manager, existing_rule)
         return dialog.result
@@ -383,7 +388,6 @@ class RuleEditDialog:
         self.result = None
         self.existing_rule = existing_rule or {}
         self._create_dialog()
-        
     
     def _create_dialog(self):
         """Create rule edit dialog"""

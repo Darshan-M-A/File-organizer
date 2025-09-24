@@ -16,30 +16,26 @@ from gui.themes import ThemeManager
 from gui.dialogs import SettingsDialog, CustomRulesDialog, AboutDialog, DuplicatesDialog
 from core.organizer import FileOrganizer
 from core.scheduler import TaskScheduler
-from core.watcher import FolderWatcher,FileWatcherEventHandler
+from core.watcher import FolderWatcher
 from utils.hash_utils import DuplicateDetector
 
 class FileOrganizerApp:
     """Main application class with updated GUI"""
     
-    def __init__(self, config, database, security=None, scanner=None, current_user=None):
-
+    def __init__(self, config, database):
         self.config = config
         self.db = database
-        self.security = security
-        self.scanner = scanner
-        self.current_user = current_user
         self.logger = logging.getLogger(__name__)
-
         
         # Initialize core components
         self.organizer = FileOrganizer(config, database)
         self.scheduler = TaskScheduler(config, database, self.organizer)
         self.watcher = FolderWatcher(config, database, self.organizer)
+        self.theme_manager = ThemeManager()
         self.duplicate_detector = DuplicateDetector()
         
         # GUI state
-        self.root:Any = None
+        self.root : Any= None
         self.is_dark_mode = True
         self.selected_files = []
         self.selected_folders = []
@@ -64,6 +60,7 @@ class FileOrganizerApp:
         # Load theme preference
         theme = self.config.get("theme", "dark")
         self.is_dark_mode = (theme == "dark")
+        self.theme_manager.set_theme(theme)
         
         # Setup logging
         logging.basicConfig(
@@ -455,7 +452,7 @@ class FileOrganizerApp:
             return
         
         # Show duplicates dialog
-        dialog = DuplicatesDialog(self.root, duplicates, None)  # No theme manager needed
+        dialog = DuplicatesDialog(self.root, duplicates, self.theme_manager)
         self.log_to_console(f"Found {len(duplicates)} groups of duplicate files", "yellow")
         self._update_status(f"Found {len(duplicates)} groups of duplicates")
 
@@ -529,18 +526,23 @@ Tips:
 
     def show_settings(self):
         """Show settings dialog"""
-        dialog = SettingsDialog(self.root, self.config, None)  # No theme manager needed
+        dialog = SettingsDialog(self.root, self.config, self.theme_manager)
         if dialog.result:
             self.load_config()  # Reload configuration
             self.log_to_console("Settings updated", "green")
 
     def show_about(self):
         """Show about dialog"""
-        AboutDialog(self.root, None)  # No theme manager needed
+        AboutDialog(self.root, self.theme_manager)
 
     def _setup_callbacks(self):
         """Setup callbacks for core components"""
-        self.organizer.set_progress_callback(self._update_progress)
+        def progress_callback(percentage, message=""):
+            self._update_progress("set_value", percentage)
+            if message:
+                self._update_status(message)
+        
+        self.organizer.set_progress_callback(progress_callback)
         self.organizer.set_status_callback(self._update_status)
 
     def _load_settings(self):

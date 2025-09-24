@@ -63,13 +63,13 @@ class ConfigManager:
             self.save_config(default_config)
             return default_config
     
-    def save_config(self, config: Dict[str, Any] ):
+    def save_config(self, config: Dict[str, Any] | None = None):
         """Save configuration to file"""
         if config is None:
             config = self._config
         else:
             self._config = config
-            
+        
         try:
             with open(self.config_file, 'w') as f:
                 json.dump(config, f, indent=2)
@@ -83,7 +83,7 @@ class ConfigManager:
     def set(self, key: str, value: Any):
         """Set configuration value"""
         self._config[key] = value
-        self.save_config(self._config)
+        self.save_config()
     
     def get_categories(self) -> Dict[str, List[str]]:
         """Get file categories and extensions"""

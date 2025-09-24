@@ -181,7 +181,7 @@ class FileOrganizer:
         
         # Get file metadata before moving
         file_size = file_path.stat().st_size
-        file_hash = get_file_hash(file_path) if self.config.get('track_duplicates', False) else "None"
+        file_hash = get_file_hash(file_path) if self.config.get('track_duplicates', False) else None
         metadata = get_file_metadata(file_path)
         
         # Move the file
@@ -275,7 +275,9 @@ class FileOrganizer:
     def _update_progress(self, percentage: int, message: str = ""):
         """Update progress callback"""
         if self._progress_callback:
-            self._progress_callback(percentage, message)
+            self._progress_callback("set_value", percentage)
+            if message:
+                self._update_status(message)
     
     def _update_status(self, message: str):
         """Update status callback"""

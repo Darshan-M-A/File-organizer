@@ -54,7 +54,7 @@ class DuplicateDetector:
         all_duplicates = {}
         
         for directory in directories:
-            if directory.exists():
+            if directory and directory.exists():
                 dir_duplicates = self.find_duplicates_in_directory(directory)
                 
                 # Merge with existing duplicates

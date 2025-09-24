@@ -51,7 +51,7 @@ class ThemeManager:
             }
         }
     
-    def get_theme(self, theme_name: str ) -> Dict[str, str]:
+    def get_theme(self, theme_name: Any = None) -> Dict[str, str]:
         """Get theme colors"""
         if theme_name is None:
             theme_name = self.current_theme
@@ -64,8 +64,8 @@ class ThemeManager:
     
     def apply_theme(self, root: tk.Tk):
         """Apply theme to root window and configure ttk styles"""
-        theme = self.get_theme(theme_name=self.current_theme)
-
+        theme = self.get_theme()
+        
         # Configure root window
         root.configure(bg=theme["bg"])
         
@@ -210,12 +210,12 @@ class ThemeManager:
     
     def get_icon_color(self) -> str:
         """Get appropriate icon color for current theme"""
-        theme = self.get_theme(theme_name=self.current_theme)
+        theme = self.get_theme()
         return theme["fg"]
     
     def create_gradient_frame(self, parent, height: int = 2) -> tk.Frame:
         """Create a gradient separator frame"""
-        theme = self.get_theme(theme_name=self.current_theme)
+        theme = self.get_theme()
         frame = tk.Frame(parent, height=height, bg=theme["border"])
         return frame
 
