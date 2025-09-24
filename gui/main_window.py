@@ -16,7 +16,7 @@ from gui.themes import ThemeManager
 from gui.dialogs import SettingsDialog, CustomRulesDialog, AboutDialog, DuplicatesDialog
 from core.organizer import FileOrganizer
 from core.scheduler import TaskScheduler
-from core.watcher import FolderWatcher
+from core.watcher import FolderWatcher,FileWatcherEventHandler
 from utils.hash_utils import DuplicateDetector
 
 class FileOrganizerApp:
@@ -39,7 +39,7 @@ class FileOrganizerApp:
         self.duplicate_detector = DuplicateDetector()
         
         # GUI state
-        self.root = None
+        self.root:Any = None
         self.is_dark_mode = True
         self.selected_files = []
         self.selected_folders = []

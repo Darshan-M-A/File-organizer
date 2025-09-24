@@ -18,7 +18,7 @@ class SettingsDialog:
         self.config = config
         self.theme_manager = theme_manager
         self.result = False
-        self.dialog = None
+        self.dialog:Any = None
         self._create_dialog()
     
     def _create_dialog(self):
@@ -197,11 +197,9 @@ class SettingsDialog:
         """Toggle schedule options based on auto-organize setting"""
         state = tk.NORMAL if self.auto_organize_var.get() else tk.DISABLED
         for child in self.schedule_frame.winfo_children():
-            if hasattr(child, 'configure'):
-                try:
-                    child.configure(state=state)
-                except:
-                    pass
+            # Only configure widgets that accept 'state'
+            if isinstance(child, (tk.Button, tk.Entry, tk.Checkbutton, tk.Radiobutton, tk.Spinbox, tk.Text)):
+                child.configure(state=state)
     
     def _apply(self):
         """Apply settings"""
