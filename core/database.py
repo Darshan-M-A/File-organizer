@@ -16,7 +16,7 @@ class DatabaseManager:
         self.db_dir = Path(__file__).parent.parent / "data"
         self.db_dir.mkdir(exist_ok=True)
         self.db_path = self.db_dir / "file_operations.db"
-        self.conn = None
+        #self.conn = None
     
     def initialize(self):
         """Initialize database connection and create tables"""
@@ -101,10 +101,10 @@ class DatabaseManager:
         self.conn.commit()
     
     def log_operation(self, session_id: str, operation_type: str, 
-                     source_path: str, destination_path: str = None,
-                     file_size: int = None, file_hash: str = None,
-                     category: str = None, success: bool = True,
-                     error_message: str = None, metadata: Dict = None):
+                     source_path: str, destination_path: str = "",
+                     file_size: int = 0, file_hash: str = "",
+                     category: str = "", success: bool = True,
+                     error_message: str = "", metadata: Dict = {}):
         """Log a file operation"""
         cursor = self.conn.cursor()
         cursor.execute('''
@@ -221,7 +221,7 @@ class DatabaseManager:
             'duplicate_file_groups': duplicate_hashes
         }
     
-    def export_logs(self, format_type: str = 'json', session_id: str = None) -> str:
+    def export_logs(self, format_type: str = 'json', session_id: str = "") -> str:
         """Export logs to JSON or CSV format"""
         cursor = self.conn.cursor()
         

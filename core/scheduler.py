@@ -7,7 +7,7 @@ import schedule
 import time
 import threading
 from datetime import datetime, timedelta
-from typing import List, Callable, Optional
+from typing import List, Callable, Optional,Any
 import logging
 
 from core.organizer import FileOrganizer
@@ -147,11 +147,15 @@ class TaskScheduler:
         """Get the next scheduled run time"""
         if not schedule.jobs:
             return None
-        
+
         try:
-            next_run = min(job.next_run for job in schedule.jobs)
-            return next_run
-        except Exception:
+            # Only consider jobs where next_run is not None
+            next_runs = [job.next_run for job in schedule.jobs if job.next_run is not None]
+            if not next_runs:  # no valid next_run times
+                return None
+            return min(next_runs)
+        except Exception as e:
+            self.logger.error(f"Error getting next run time: {e}")
             return None
     
     def get_schedule_info(self) -> dict:
@@ -171,7 +175,7 @@ class TaskScheduler:
         return info
     
     def add_custom_task(self, name: str, task_func: Callable, 
-                       frequency: str, time_spec: str = None):
+                       frequency: str, time_spec: str = ""):
         """Add a custom scheduled task"""
         try:
             if frequency == 'daily' and time_spec:
@@ -207,8 +211,8 @@ class BackgroundTaskManager:
         self._tasks = {}
         self._task_counter = 0
     
-    def run_task(self, task_func: Callable, task_name: str = None,
-                callback: Callable = None) -> str:
+    def run_task(self, task_func: Callable, task_name: Any = None,
+                callback: Any = None ) -> str:
         """Run a task in background thread"""
         self._task_counter += 1
         task_id = task_name or f"task_{self._task_counter}"

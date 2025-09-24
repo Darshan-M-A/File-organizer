@@ -181,7 +181,7 @@ class FileOrganizer:
         
         # Get file metadata before moving
         file_size = file_path.stat().st_size
-        file_hash = get_file_hash(file_path) if self.config.get('track_duplicates', False) else None
+        file_hash = get_file_hash(file_path) if self.config.get('track_duplicates', False) else "None"
         metadata = get_file_metadata(file_path)
         
         # Move the file

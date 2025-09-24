@@ -52,7 +52,7 @@ def get_file_metadata(file_path: Path) -> Dict[str, Any]:
     except Exception:
         return {}
 
-def format_file_size(size_bytes: int) -> str:
+def format_file_size(size_bytes: float) -> str:
     """Format file size in human readable format"""
     if size_bytes == 0:
         return "0 B"
