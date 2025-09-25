@@ -272,6 +272,7 @@ class FileOrganizer:
         else:
             return sum(1 for f in folder.iterdir() if f.is_file())
     
+    
     def _update_progress(self, percentage: int, message: str = ""):
         """Update progress callback"""
         if self._progress_callback:

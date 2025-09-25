@@ -9,7 +9,6 @@ import os
 import logging
 from pathlib import Path
 
-# Add the application directory to Python path
 app_dir = Path(__file__).parent
 sys.path.insert(0, str(app_dir))
 
