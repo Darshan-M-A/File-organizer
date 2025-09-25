@@ -1,5 +1,5 @@
 {
-  "theme": "light",
+  "theme": "dark",
   "auto_organize": false,
   "schedule_frequency": "daily",
   "schedule_time": "09:00",
@@ -63,8 +63,10 @@
     ]
   },
   "custom_rules": [],
-  "selected_folders": [],
-  "window_geometry": "900x700+156+156",
+  "selected_folders": [
+    "C:/Users/darsh/OneDrive/Desktop/filesssss"
+  ],
+  "window_geometry": "900x700+80+30",
   "cloud_config": {
     "enabled": false,
     "provider": null,

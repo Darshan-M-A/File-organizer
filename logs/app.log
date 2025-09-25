@@ -1,19 +1,36 @@
-2025-09-19 17:53:28,417 - __main__ - INFO - Starting File Organizer Pro
-2025-09-19 17:54:51,680 - core.organizer - INFO - Counting files...
-2025-09-19 17:54:51,682 - core.organizer - INFO - Organizing: test_files
-2025-09-19 17:54:51,823 - core.organizer - INFO - Organization complete! Processed 11 files
-2025-09-19 18:50:34,714 - __main__ - INFO - Starting File Organizer Pro
-2025-09-19 20:14:43,516 - __main__ - INFO - Starting File Organizer Pro
-2025-09-19 20:27:37,390 - __main__ - INFO - Starting File Organizer Pro
-2025-09-19 20:28:02,628 - core.organizer - INFO - Counting files...
-2025-09-19 20:28:02,629 - core.organizer - INFO - Organizing: test_files
-2025-09-19 20:28:02,640 - core.organizer - INFO - Preview complete! 11 potential moves
-2025-09-19 20:29:52,419 - __main__ - INFO - Starting File Organizer Pro
-2025-09-22 01:03:48,988 - __main__ - INFO - Starting File Organizer Pro
-2025-09-22 01:13:46,972 - __main__ - INFO - Starting File Organizer Pro
-2025-09-22 01:40:56,090 - __main__ - INFO - Starting File Organizer Pro
-2025-09-22 01:41:31,395 - __main__ - INFO - Starting File Organizer Pro
-2025-09-22 01:44:40,946 - __main__ - INFO - Starting File Organizer Pro
-2025-09-22 02:07:18,610 - __main__ - INFO - Starting File Organizer Pro
-2025-09-22 02:13:20,028 - __main__ - INFO - Starting File Organizer Pro
-2025-09-22 02:15:57,431 - __main__ - INFO - Starting File Organizer Pro
+2025-09-25 20:27:15,514 - __main__ - INFO - Starting File Organizer Pro
+2025-09-25 20:28:31,935 - core.organizer - INFO - Counting files...
+2025-09-25 20:28:31,939 - core.organizer - INFO - Organizing: filesssss
+2025-09-25 20:28:31,942 - core.organizer - INFO - Processing: kyare.docx
+2025-09-25 20:28:32,220 - core.organizer - INFO - Processing: notes.txt
+2025-09-25 20:28:32,226 - core.organizer - INFO - Processing: odd.txt
+2025-09-25 20:28:32,230 - core.organizer - INFO - Processing: peakpx.jpg
+2025-09-25 20:28:32,237 - core.organizer - INFO - Processing: photo.jpg
+2025-09-25 20:28:32,244 - core.organizer - INFO - Processing: salary.xlsx
+2025-09-25 20:28:32,249 - core.organizer - INFO - Processing: sample.docx
+2025-09-25 20:28:32,255 - core.organizer - INFO - Processing: Screen Recording 2025-09-11 202212.mp4
+2025-09-25 20:28:32,261 - core.organizer - INFO - Processing: test.docx
+2025-09-25 20:28:32,265 - core.organizer - INFO - Processing: test.pptx
+2025-09-25 20:28:32,271 - core.organizer - INFO - Processing: testing empty.pptx
+2025-09-25 20:28:32,277 - core.organizer - INFO - Processing: video.mp4
+2025-09-25 20:28:32,283 - core.organizer - INFO - Processing: yup.py
+2025-09-25 20:28:32,288 - core.organizer - INFO - Processing: zipzapzup.zip
+2025-09-25 20:28:32,296 - core.organizer - INFO - Organization complete! Processed 14 files
+2025-09-25 20:38:44,571 - __main__ - INFO - Starting File Organizer Pro
+2025-09-25 20:40:36,492 - core.organizer - INFO - Counting files...
+2025-09-25 20:40:36,498 - core.organizer - INFO - Organizing: filesssss
+2025-09-25 20:40:36,501 - core.organizer - INFO - Processing: kyare.docx
+2025-09-25 20:40:37,051 - core.organizer - INFO - Processing: notes.txt
+2025-09-25 20:40:37,058 - core.organizer - INFO - Processing: odd.txt
+2025-09-25 20:40:37,066 - core.organizer - INFO - Processing: peakpx.jpg
+2025-09-25 20:40:37,072 - core.organizer - INFO - Processing: photo.jpg
+2025-09-25 20:40:37,079 - core.organizer - INFO - Processing: salary.xlsx
+2025-09-25 20:40:37,085 - core.organizer - INFO - Processing: sample.docx
+2025-09-25 20:40:37,094 - core.organizer - INFO - Processing: Screen Recording 2025-09-11 202212.mp4
+2025-09-25 20:40:37,103 - core.organizer - INFO - Processing: test.docx
+2025-09-25 20:40:37,109 - core.organizer - INFO - Processing: test.pptx
+2025-09-25 20:40:37,115 - core.organizer - INFO - Processing: testing empty.pptx
+2025-09-25 20:40:37,121 - core.organizer - INFO - Processing: video.mp4
+2025-09-25 20:40:37,128 - core.organizer - INFO - Processing: yup.py
+2025-09-25 20:40:37,133 - core.organizer - INFO - Processing: zipzapzup.zip
+2025-09-25 20:40:37,142 - core.organizer - INFO - Organization complete! Processed 14 files
