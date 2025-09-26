@@ -235,6 +235,7 @@ class FileOrganizerApp:
             self.target_entry.insert(0, folder)
             self.log_to_console(f"Target folder set: {Path(folder).name}", "blue")
 
+
     def preview_organization(self):
         """Preview organization without moving files"""
         if not self._validate_selection():
@@ -294,45 +295,32 @@ class FileOrganizerApp:
     def _run_organization(self, preview_only=False):
         """Run organization process"""
         try:
-            # Prepare paths
             all_paths = self.selected_folders + self.selected_files
             target = self.target_entry.get().strip()
-            
-            # Set up organizer callbacks
+
             self.organizer.set_progress_callback(self._update_progress)
             self.organizer.set_status_callback(self._update_status)
-            
+
             if preview_only:
-                # For preview, just analyze what would happen
-                self._update_status("Analyzing files for preview...")
-                session_id = self.db.start_session()
-                
-                try:
-                    total_files = 0
-                    for path_str in all_paths:
-                        path = Path(path_str)
-                        if path.is_file():
-                            total_files += 1
-                        elif path.is_dir():
-                            total_files += sum(1 for f in path.rglob('*') if f.is_file())
-                    
-                    self.root.after(0, lambda: self.log_to_console(f"Would process {total_files} files", "blue"))
-                    self.root.after(0, lambda: self._update_status("Preview complete"))
-                    
-                finally:
-                    self.db.end_session(session_id)
+                # Analyze what would happen (preview only)
+                total_files = 0
+                for path_str in all_paths:
+                    path = Path(path_str)
+                    if path.is_file():
+                        total_files += 1
+                    elif path.is_dir():
+                        total_files += sum(1 for f in path.rglob('*') if f.is_file())
+                self.root.after(0, lambda: self.log_to_console(f"Would process {total_files} files", "blue"))
+                self.root.after(0, lambda: self._update_status("Preview complete"))
             else:
-                # Actual organization
-                stats = self.organizer.organize_folders(all_paths)
-                
-                # Update UI in main thread
+                # Actual organization with target folder
+                stats = self.organizer.organize_folders(all_paths, target)
                 self.root.after(0, self._organization_complete, stats)
-            
+
         except Exception as e:
             self.logger.error(f"Organization error: {e}")
             self.root.after(0, self._organization_error, str(e))
         finally:
-            # Re-enable buttons
             self.root.after(0, self._enable_organize_buttons)
 
     def _enable_organize_buttons(self):

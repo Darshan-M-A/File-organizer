@@ -34,3 +34,22 @@
 2025-09-25 20:40:37,128 - core.organizer - INFO - Processing: yup.py
 2025-09-25 20:40:37,133 - core.organizer - INFO - Processing: zipzapzup.zip
 2025-09-25 20:40:37,142 - core.organizer - INFO - Organization complete! Processed 14 files
+2025-09-25 21:14:28,861 - __main__ - INFO - Starting File Organizer Pro
+2025-09-26 08:44:55,737 - __main__ - INFO - Starting File Organizer Pro
+2025-09-26 08:45:27,009 - core.organizer - INFO - Counting files...
+2025-09-26 08:45:27,016 - core.organizer - INFO - Organizing: filesssss
+2025-09-26 08:45:27,018 - core.organizer - INFO - Processing: kyare.docx
+2025-09-26 08:45:27,373 - core.organizer - INFO - Processing: notes.txt
+2025-09-26 08:45:27,388 - core.organizer - INFO - Processing: odd.txt
+2025-09-26 08:45:27,420 - core.organizer - INFO - Processing: peakpx.jpg
+2025-09-26 08:45:27,468 - core.organizer - INFO - Processing: photo.jpg
+2025-09-26 08:45:27,500 - core.organizer - INFO - Processing: salary.xlsx
+2025-09-26 08:45:27,519 - core.organizer - INFO - Processing: sample.docx
+2025-09-26 08:45:27,547 - core.organizer - INFO - Processing: Screen Recording 2025-09-11 202212.mp4
+2025-09-26 08:45:27,594 - core.organizer - INFO - Processing: test.docx
+2025-09-26 08:45:27,619 - core.organizer - INFO - Processing: test.pptx
+2025-09-26 08:45:27,642 - core.organizer - INFO - Processing: testing empty.pptx
+2025-09-26 08:45:27,659 - core.organizer - INFO - Processing: video.mp4
+2025-09-26 08:45:27,705 - core.organizer - INFO - Processing: yup.py
+2025-09-26 08:45:27,738 - core.organizer - INFO - Processing: zipzapzup.zip
+2025-09-26 08:45:27,772 - core.organizer - INFO - Organization complete! Processed 14 files
