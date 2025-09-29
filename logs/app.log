@@ -1,3 +1,29 @@
+<<<<<<< HEAD
+2025-09-19 17:53:28,417 - __main__ - INFO - Starting File Organizer Pro
+2025-09-19 17:54:51,680 - core.organizer - INFO - Counting files...
+2025-09-19 17:54:51,682 - core.organizer - INFO - Organizing: test_files
+2025-09-19 17:54:51,823 - core.organizer - INFO - Organization complete! Processed 11 files
+2025-09-19 18:50:34,714 - __main__ - INFO - Starting File Organizer Pro
+2025-09-19 20:14:43,516 - __main__ - INFO - Starting File Organizer Pro
+2025-09-19 20:27:37,390 - __main__ - INFO - Starting File Organizer Pro
+2025-09-19 20:28:02,628 - core.organizer - INFO - Counting files...
+2025-09-19 20:28:02,629 - core.organizer - INFO - Organizing: test_files
+2025-09-19 20:28:02,640 - core.organizer - INFO - Preview complete! 11 potential moves
+2025-09-19 20:29:52,419 - __main__ - INFO - Starting File Organizer Pro
+2025-09-22 01:03:48,988 - __main__ - INFO - Starting File Organizer Pro
+2025-09-22 01:13:46,972 - __main__ - INFO - Starting File Organizer Pro
+2025-09-22 01:40:56,090 - __main__ - INFO - Starting File Organizer Pro
+2025-09-22 01:41:31,395 - __main__ - INFO - Starting File Organizer Pro
+2025-09-22 01:44:40,946 - __main__ - INFO - Starting File Organizer Pro
+2025-09-22 02:07:18,610 - __main__ - INFO - Starting File Organizer Pro
+2025-09-22 02:13:20,028 - __main__ - INFO - Starting File Organizer Pro
+2025-09-22 02:15:57,431 - __main__ - INFO - Starting File Organizer Pro
+2025-09-29 10:17:10,397 - __main__ - INFO - Starting File Organizer Pro
+2025-09-29 10:18:00,661 - __main__ - INFO - Starting File Organizer Pro
+2025-09-29 10:20:45,781 - __main__ - INFO - Starting File Organizer Pro
+2025-09-29 10:29:32,861 - __main__ - INFO - Starting File Organizer Pro
+2025-09-29 10:33:45,531 - __main__ - INFO - Starting File Organizer Pro
+=======
 2025-09-25 20:27:15,514 - __main__ - INFO - Starting File Organizer Pro
 2025-09-25 20:28:31,935 - core.organizer - INFO - Counting files...
 2025-09-25 20:28:31,939 - core.organizer - INFO - Organizing: filesssss
@@ -1573,3 +1599,5 @@
 2025-09-27 00:33:04,422 - core.organizer - ERROR - Error organizing folders: [WinError 267] The directory name is invalid: 'C:\\Users\\lenovo\\Pictures\\Camera Roll\\1.jpg'
 2025-09-27 00:33:04,434 - gui.main_window - ERROR - Organization error: [WinError 267] The directory name is invalid: 'C:\\Users\\lenovo\\Pictures\\Camera Roll\\1.jpg'
 2025-09-27 00:33:54,548 - __main__ - INFO - Starting File Organizer Pro
+>>>>>>> 772e68b5281020849fe4f3ca551883d016fcefd8
+2025-09-29 10:43:32,202 - __main__ - INFO - Starting File Organizer Pro
