@@ -709,9 +709,6 @@ class FileOrganizerApp:
             self.log_to_console(f"Target folder set: {Path(folder).name}", "blue")
             _config_set(self.config, "last_target", folder)
 
-    # -------------------------
-    # Organization flows
-    # -------------------------
     def preview_organization(self):
         if not self._validate_selection():
             return
@@ -739,74 +736,69 @@ class FileOrganizerApp:
         self._start_organization_thread(preview_only=False)
 
     def _start_organization_thread(self, preview_only=False):
-        # disable organize-like buttons
-        def _disable():
-            for btn in self.widgets["buttons"]:
-                try:
-                    if "Organize" in btn.cget("text") or "Preview" in btn.cget("text"):
-                        btn.config(state="disabled")
-                except Exception:
-                    pass
-
-        def _enable():
-            for btn in self.widgets["buttons"]:
-                try:
-                    if "Organize" in btn.cget("text") or "Preview" in btn.cget("text"):
-                        btn.config(state="normal")
-                except Exception:
-                    pass
-
-        try:
-            self.root.after(0, _disable)
-        except Exception:
-            _disable()
-
-        def target():
-            try:
-                all_paths = self.selected_folders + self.selected_files
-                target = self.target_entry.get().strip()
-                # set callbacks to marshal progress/status updates
-                if self.organizer:
-                    self.organizer.set_progress_callback(self._update_progress)
-                    self.organizer.set_status_callback(self._update_status)
-                if preview_only:
-                    self._update_status("Analyzing files for preview...")
-                    session_id = None
-                    try:
-                        if hasattr(self.db, "start_session"):
-                            session_id = self.db.start_session()
-                        total_files = 0
-                        for path_str in all_paths:
-                            p = Path(path_str)
-                            if p.is_file():
-                                total_files += 1
-                            elif p.is_dir():
-                                total_files += sum(1 for f in p.rglob("*") if f.is_file())
-                        self._thread_safe_log(f"Would process {total_files} files", "blue")
-                        self._update_status("Preview complete")
-                    finally:
-                        try:
-                            if session_id and hasattr(self.db, "end_session"):
-                                self.db.end_session(session_id)
-                        except Exception:
-                            pass
-                else:
-                    if not self.organizer:
-                        raise RuntimeError("Organizer core is not available (FileOrganizer missing).")
-                    stats = self.organizer.organize_folders(all_paths, target_folder=target)
-                    # marshal completion to main thread
-                    self.root.after(0, lambda: self._organization_complete(stats))
-            except Exception as e:
-                self.logger.exception("Organization error")
-                self.root.after(0, lambda: self._organization_error(str(e)))
-            finally:
-                try:
-                    self.root.after(0, _enable)
-                except Exception:
-                    _enable()
-
-        self.current_operation = threading.Thread(target=target, daemon=True)
+        """Start organization in background thread"""
+        # Disable organize button
+        for btn in self.widgets['buttons']:
+            if 'Organize' in btn['text']:
+                btn.config(state='disabled')
+        
+        # Start thread
+        self.current_operation = threading.Thread(
+            target=self._run_organization,
+            args=(preview_only,),
+            daemon=True
+        )
         self.current_operation.start()
+
+    def _run_organization(self, preview_only=False):
+        """Run organization process"""
+        try:
+            # Prepare paths
+            all_paths = self.selected_folders + self.selected_files
+            target = self.target_entry.get().strip()
+            
+            # Set up organizer callbacks
+            self.organizer.set_progress_callback(self._update_progress)
+            self.organizer.set_status_callback(self._update_status)
+            
+            if preview_only:
+                # For preview, just analyze what would happen
+                self._update_status("Analyzing files for preview...")
+                session_id = self.db.start_session()
+                
+                try:
+                    total_files = 0
+                    for path_str in all_paths:
+                        path = Path(path_str)
+                        if path.is_file():
+                            total_files += 1
+                        elif path.is_dir():
+                            total_files += sum(1 for f in path.rglob('*') if f.is_file())
+                    
+                    self.root.after(0, lambda: self.log_to_console(f"Would process {total_files} files", "blue"))
+                    self.root.after(0, lambda: self._update_status("Preview complete"))
+                    
+                finally:
+                    self.db.end_session(session_id)
+            else:
+                # Actual organization
+                stats = self.organizer.organize_folders(all_paths)
+                
+                # Update UI in main thread
+                self.root.after(0, self._organization_complete, stats)
+            
+        except Exception as e:
+            self.logger.error(f"Organization error: {e}")
+            self.root.after(0, self._organization_error, str(e))
+        finally:
+            # Re-enable buttons
+            self.root.after(0, self._enable_organize_buttons)
+
+    def _enable_organize_buttons(self):
+        """Re-enable organize buttons"""
+        for btn in self.widgets['buttons']:
+            if 'Organize' in btn['text']:
+                btn.config(state='normal')
 
     def _organization_complete(self, stats: Dict[str, int]):
         message = (

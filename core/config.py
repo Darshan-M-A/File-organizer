@@ -6,7 +6,7 @@ Handles application settings and user preferences
 import json
 import os
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 class ConfigManager:
     """Manages application configuration and settings"""
@@ -63,7 +63,7 @@ class ConfigManager:
             self.save_config(default_config)
             return default_config
     
-    def save_config(self, config: Dict[str, Any] | None = None):
+    def save_config(self, config: Optional[Dict[str, Any]] = None):
         """Save configuration to file"""
         if config is None:
             config = self._config

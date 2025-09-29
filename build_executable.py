@@ -1,8 +1,3 @@
-"""
-Build script for creating executable files using PyInstaller
-Supports Windows (.exe), macOS (.app), and Linux
-"""
-
 import os
 import sys
 import shutil
@@ -11,7 +6,6 @@ from pathlib import Path
 import platform
 
 class ExecutableBuilder:
-    """Handles building executables for different platforms"""
     
     def __init__(self):
         self.platform = platform.system().lower()

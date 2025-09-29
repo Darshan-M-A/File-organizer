@@ -7,9 +7,9 @@ A professional-grade file organization desktop application
 import sys
 import os
 import logging
+import shutil
 from pathlib import Path
 
-# Add the application directory to Python path
 app_dir = Path(__file__).parent
 sys.path.insert(0, str(app_dir))
 
@@ -28,6 +28,27 @@ except ImportError as e:
     except Exception as install_error:
         print(f"Failed to install dependencies: {install_error}")
     sys.exit(1)
+
+
+def move_file(file_path: str, target_folder: str):
+    src = Path(file_path)
+    dest_dir = Path(target_folder)
+
+    # ✅ make sure target folder exists
+    dest_dir.mkdir(parents=True, exist_ok=True)
+
+    # ✅ build destination = target_folder + original filename
+    dest = dest_dir / src.name
+
+    # ✅ move file
+    shutil.move(str(src), str(dest))
+    return dest
+
+
+
+
+
+
 
 def setup_logging():
     """Setup application logging"""
