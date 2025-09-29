@@ -136,7 +136,7 @@ class FileOrganizer:
         category = self._get_file_category(file_path)
         
         # Create category folder
-        category_folder = base_folder / category
+        category_folder = target_folder / category
         category_folder.mkdir(exist_ok=True)
         
         destination = category_folder / file_path.name
