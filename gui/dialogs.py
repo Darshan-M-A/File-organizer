@@ -18,7 +18,7 @@ class SettingsDialog:
         self.config = config
         self.theme_manager = theme_manager
         self.result = False
-        self.dialog: Optional[tk.Toplevel] = None  
+        self.dialog : Any = None
         self._create_dialog()
     
     def _create_dialog(self):
@@ -199,7 +199,8 @@ class SettingsDialog:
         for child in self.schedule_frame.winfo_children():
             if hasattr(child, 'configure'):
                 try:
-                    child.configure()
+                    if isinstance(child, (ttk.Combobox, ttk.Entry, ttk.Checkbutton, ttk.Button, tk.Entry)):
+                        child.configure(state=state)
                 except:
                     pass
     
@@ -227,16 +228,14 @@ class SettingsDialog:
             self.config.set('cloud_config', cloud_config)
             
             self.result = True
-            if self.dialog is not None:
-                self.dialog.destroy()
+            self.dialog.destroy()
             
         except Exception as e:
             messagebox.showerror("Error", f"Failed to save settings: {e}")
     
     def _cancel(self):
         """Cancel dialog"""
-        if self.dialog is not None:
-            self.dialog.destroy()
+        self.dialog.destroy()
 
 class CustomRulesDialog:
     """Dialog for managing custom organization rules"""
@@ -364,7 +363,7 @@ class CustomRulesDialog:
             self.rules.pop(index)
             self._refresh_rules_list()
     
-    def _show_rule_dialog(self, existing_rule =None):
+    def _show_rule_dialog(self, existing_rule=None):
         """Show rule creation/editing dialog"""
         dialog = RuleEditDialog(self.dialog, self.theme_manager, existing_rule)
         return dialog.result
@@ -729,3 +728,149 @@ Features:
         dialog.geometry(f"+{x}+{y}")
         
         dialog.wait_window()
+
+class MailSetupDialog:
+    """Email setup dialog"""
+    
+    def __init__(self, parent, config, theme_manager):
+        self.parent = parent
+        self.config = config
+        self.theme_manager = theme_manager
+        self.result = False
+        self.dialog : Any = None
+        self._create_dialog()
+    
+    def _create_dialog(self):
+        """Create the mail setup dialog"""
+        self.dialog = tk.Toplevel(self.parent)
+        self.dialog.title("Email Setup - File Organizer Pro")
+        self.dialog.geometry("500x400")
+        self.dialog.resizable(False, False)
+        self.dialog.transient(self.parent)
+        self.dialog.grab_set()
+        
+        theme = self.theme_manager.get_theme()
+        self.dialog.configure(bg=theme['bg'])
+        
+        # Main frame
+        main_frame = tk.Frame(self.dialog, bg=theme['bg'])
+        main_frame.pack(fill=tk.BOTH, expand=True, padx=20, pady=20)
+        
+        # Title
+        title_label = tk.Label(
+            main_frame, text="📧 Email Notifications Setup",
+            bg=theme['bg'], fg=theme['accent'],
+            font=('Segoe UI', 16, 'bold')
+        )
+        title_label.pack(pady=(0, 20))
+        
+        # Email settings
+        settings_frame = tk.LabelFrame(main_frame, text="SMTP Settings", bg=theme['bg'], fg=theme['fg'])
+        settings_frame.pack(fill=tk.X, pady=(0, 10))
+        
+        # SMTP Server
+        tk.Label(settings_frame, text="SMTP Server:", bg=theme['bg'], fg=theme['fg']).pack(anchor=tk.W, padx=5, pady=2)
+        self.smtp_server_var = tk.StringVar(value="smtp.gmail.com")
+        smtp_entry = ttk.Entry(settings_frame, textvariable=self.smtp_server_var)
+        smtp_entry.pack(fill=tk.X, padx=5, pady=2)
+        
+        # SMTP Port
+        tk.Label(settings_frame, text="SMTP Port:", bg=theme['bg'], fg=theme['fg']).pack(anchor=tk.W, padx=5, pady=2)
+        self.smtp_port_var = tk.StringVar(value="587")
+        port_entry = ttk.Entry(settings_frame, textvariable=self.smtp_port_var)
+        port_entry.pack(fill=tk.X, padx=5, pady=2)
+        
+        # Email
+        tk.Label(settings_frame, text="Your Email:", bg=theme['bg'], fg=theme['fg']).pack(anchor=tk.W, padx=5, pady=2)
+        self.email_var = tk.StringVar()
+        email_entry = ttk.Entry(settings_frame, textvariable=self.email_var)
+        email_entry.pack(fill=tk.X, padx=5, pady=2)
+        
+        # Password
+        tk.Label(settings_frame, text="Password/App Password:", bg=theme['bg'], fg=theme['fg']).pack(anchor=tk.W, padx=5, pady=2)
+        self.password_var = tk.StringVar()
+        password_entry = ttk.Entry(settings_frame, textvariable=self.password_var, show="*")
+        password_entry.pack(fill=tk.X, padx=5, pady=2)
+        
+        # Recipients
+        recipients_frame = tk.LabelFrame(main_frame, text="Recipients", bg=theme['bg'], fg=theme['fg'])
+        recipients_frame.pack(fill=tk.X, pady=(0, 10))
+        
+        tk.Label(recipients_frame, text="Notification Recipients (one per line):", bg=theme['bg'], fg=theme['fg']).pack(anchor=tk.W, padx=5, pady=2)
+        self.recipients_text = tk.Text(recipients_frame, height=4, bg=theme['input'], fg=theme['fg'])
+        self.recipients_text.pack(fill=tk.X, padx=5, pady=2)
+        
+        # Buttons
+        button_frame = tk.Frame(main_frame, bg=theme['bg'])
+        button_frame.pack(fill=tk.X, pady=(10, 0))
+        
+        ttk.Button(button_frame, text="Test Connection", command=self._test_connection, style="Secondary.TButton").pack(side=tk.LEFT, padx=(0, 5))
+        ttk.Button(button_frame, text="Cancel", command=self._cancel, style="Secondary.TButton").pack(side=tk.RIGHT, padx=(5, 0))
+        ttk.Button(button_frame, text="Save", command=self._save, style="Action.TButton").pack(side=tk.RIGHT)
+        
+        # Load existing settings
+        self._load_existing_settings()
+        
+        # Center dialog
+        self.dialog.update_idletasks()
+        x = (self.dialog.winfo_screenwidth() // 2) - (self.dialog.winfo_width() // 2)
+        y = (self.dialog.winfo_screenheight() // 2) - (self.dialog.winfo_height() // 2)
+        self.dialog.geometry(f"+{x}+{y}")
+        
+        self.dialog.wait_window()
+    
+    def _load_existing_settings(self):
+        """Load existing email settings"""
+        email_config = self.config.get('email_config', {})
+        
+        self.smtp_server_var.set(email_config.get('smtp_server', 'smtp.gmail.com'))
+        self.smtp_port_var.set(str(email_config.get('smtp_port', 587)))
+        self.email_var.set(email_config.get('email', ''))
+        
+        recipients = email_config.get('recipients', [])
+        self.recipients_text.insert('1.0', '\n'.join(recipients))
+    
+    def _test_connection(self):
+        """Test email connection"""
+        try:
+            from modules.mail_reminder import MailReminderService
+            mail_service = MailReminderService(self.config)
+            
+            smtp_server = self.smtp_server_var.get()
+            smtp_port = int(self.smtp_port_var.get())
+            email = self.email_var.get()
+            password = self.password_var.get()
+            
+            if mail_service._test_connection(smtp_server, smtp_port, email, password):
+                messagebox.showinfo("Test Successful", "Email connection test successful!")
+            else:
+                messagebox.showerror("Test Failed", "Email connection test failed. Please check your settings.")
+                
+        except Exception as e:
+            messagebox.showerror("Test Error", f"Error testing connection: {e}")
+    
+    def _save(self):
+        """Save email settings"""
+        try:
+            recipients_text = self.recipients_text.get('1.0', tk.END).strip()
+            recipients = [line.strip() for line in recipients_text.split('\n') if line.strip()]
+            
+            email_config = {
+                'enabled': True,
+                'smtp_server': self.smtp_server_var.get(),
+                'smtp_port': int(self.smtp_port_var.get()),
+                'email': self.email_var.get(),
+                'password': self.password_var.get(),
+                'recipients': recipients
+            }
+            
+            self.config.set('email_config', email_config)
+            self.result = True
+            self.dialog.destroy()
+            
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to save email settings: {e}")
+    
+    def _cancel(self):
+        """Cancel dialog"""
+        self.dialog.destroy()

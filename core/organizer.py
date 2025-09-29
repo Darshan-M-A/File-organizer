@@ -149,8 +149,11 @@ class FileOrganizer:
         # Get file category
         category = self._get_file_category(file_path)
         
-        # Create category folder
-        category_folder = base_folder / category
+        # Get target folder from config or use base_folder
+        target_base = Path(self.config.get('target_folder', str(base_folder)))
+        
+        # Create category folder in target location
+        category_folder = target_base / category
         category_folder.mkdir(exist_ok=True)
         
         # Determine destination path
