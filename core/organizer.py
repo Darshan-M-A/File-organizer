@@ -17,12 +17,12 @@ from core.database import DatabaseManager
 class FileOrganizer:
     """Core file organization engine"""
     
-    def __init__(self, config, database: DatabaseManager):
+    def __init__(self, config: dict, database: DatabaseManager):
         self.config = config
         self.db = database
         self.logger = logging.getLogger(__name__)
-        self._progress_callback: Optional[Callable] = None
-        self._status_callback: Optional[Callable] = None
+        self._progress_callback: Optional[Callable[[int, str], None]] = None
+        self._status_callback: Optional[Callable[[str], None]] = None
         self._should_stop = False
     
     def set_progress_callback(self, callback: Callable[[int, str], None]):
@@ -39,19 +39,17 @@ class FileOrganizer:
         session_id = self.db.start_session()
         target_path = Path(target_folder)
         
+        stats = {
+            'total_files': 0,
+            'organized_files': 0,
+            'skipped_files': 0,
+            'errors': 0,
+            'duplicates': 0
+        }
+        
         try:
-            stats = {
-                'total_files': 0,
-                'organized_files': 0,
-                'skipped_files': 0,
-                'errors': 0,
-                'duplicates': 0
-            }
-            
             self._update_status("Counting files...")
-            total_files = 0
-            for folder_path in folder_paths:
-                total_files += self._count_files(folder_path)
+            total_files = sum(self._count_files(fp) for fp in folder_paths)
             stats['total_files'] = total_files
             processed_files = 0
             
@@ -69,19 +67,20 @@ class FileOrganizer:
                 
                 processed_files += folder_stats.get('processed', 0)
             
-            self.db.end_session(session_id)
-            
             if not self._should_stop:
-                self._update_status(f"Organization complete! Processed {stats['organized_files']} files")
+                self._update_status(f"Organization complete! Organized {stats['organized_files']} files")
             else:
                 self._update_status("Organization stopped by user")
             
             return stats
-            
+
         except Exception as e:
-            self.logger.error(f"Error organizing folders: {e}")
-            self.db.end_session(session_id)
+            self.logger.error(f"Error organizing folders: {e}", exc_info=True)
             raise
+
+        finally:
+            # Ensure session always ends
+            self.db.end_session(session_id)
     
     def _organize_folder(self, folder_path: str, session_id: str, 
                          processed_offset: int, total_files: int, target_folder: Path) -> Dict[str, int]:
@@ -99,7 +98,6 @@ class FileOrganizer:
         
         self._update_status(f"Organizing: {folder.name}")
         
-        files_to_process = []
         if self.config.get('organize_subdirs', False):
             files_to_process = list(folder.rglob('*'))
         else:
@@ -115,11 +113,14 @@ class FileOrganizer:
                 self._update_progress(progress, f"Processing: {file_path.name}")
                 
                 result = self._organize_file(file_path, target_folder, session_id)
-                stats[result] += 1
+                if result in stats:
+                    stats[result] += 1
+                else:
+                    stats['errors'] += 1  # fallback for unexpected
                 stats['processed'] += 1
                 
             except Exception as e:
-                self.logger.error(f"Error processing {file_path}: {e}")
+                self.logger.error(f"Error processing {file_path}: {e}", exc_info=True)
                 stats['errors'] += 1
                 stats['processed'] += 1
                 self.db.log_operation(
@@ -135,9 +136,9 @@ class FileOrganizer:
         
         category = self._get_file_category(file_path)
         
-        # Create category folder
+        # Create category folder safely
         category_folder = target_folder / category
-        category_folder.mkdir(exist_ok=True)
+        category_folder.mkdir(parents=True, exist_ok=True)
         
         destination = category_folder / file_path.name
         
@@ -161,6 +162,8 @@ class FileOrganizer:
                         category=category, success=True
                     )
                     return 'duplicates'
+                else:
+                    destination.unlink(missing_ok=True)  # remove old file before overwrite
         
         file_size = file_path.stat().st_size
         file_hash = get_file_hash(file_path) if self.config.get('track_duplicates', False) else None
@@ -191,24 +194,29 @@ class FileOrganizer:
         for rule in self.config.get('custom_rules', []):
             if self._match_custom_rule(file_path, rule):
                 return rule['category']
-        return get_file_category(file_path, self.config.get_categories())
+        # FIX: treat config as dict
+        categories = self.config.get('categories', {})
+        return get_file_category(file_path, categories)
     
     def _match_custom_rule(self, file_path: Path, rule: Dict) -> bool:
         rule_type = rule.get('type', 'extension')
         pattern = rule.get('pattern', '')
         
         if rule_type == 'extension':
-            return file_path.suffix.lower() in pattern.lower().split(',')
+            return file_path.suffix.lower() in [p.strip().lower() for p in pattern.split(',')]
         
         elif rule_type == 'regex':
-            return bool(re.search(pattern, file_path.name, re.IGNORECASE))
+            try:
+                return bool(re.search(pattern, file_path.name, re.IGNORECASE))
+            except re.error:
+                return False
         
         elif rule_type == 'date':
             try:
                 file_date = datetime.fromtimestamp(file_path.stat().st_mtime)
                 rule_date = datetime.fromisoformat(pattern)
                 return file_date >= rule_date
-            except:
+            except Exception:
                 return False
         
         return False
@@ -218,19 +226,20 @@ class FileOrganizer:
         stem = file_path.stem
         suffix = file_path.suffix
         parent = file_path.parent
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         
-        while file_path.exists():
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        new_path = file_path
+        while new_path.exists():
             new_name = f"{stem}_{timestamp}_{counter:03d}{suffix}"
-            file_path = parent / new_name
+            new_path = parent / new_name
             counter += 1
         
-        return file_path
+        return new_path
     
     def _files_are_identical(self, file1: Path, file2: Path) -> bool:
         try:
             return get_file_hash(file1) == get_file_hash(file2)
-        except:
+        except Exception:
             return False
     
     def _count_files(self, folder_path: str) -> int:
@@ -245,7 +254,7 @@ class FileOrganizer:
     
     def _update_progress(self, percentage: int, message: str = ""):
         if self._progress_callback:
-            self._progress_callback("set_value", percentage)
+            self._progress_callback(percentage, message)  # FIX: match annotation
             if message:
                 self._update_status(message)
     

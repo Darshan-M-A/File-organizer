@@ -756,16 +756,24 @@ class FileOrganizerApp:
             # Prepare paths
             all_paths = self.selected_folders + self.selected_files
             target = self.target_entry.get().strip()
-            
+
+            # Safety check
+            if not target or not Path(target).exists():
+                self.root.after(
+                     0,
+                    lambda: self._organization_error("Invalid or missing target folder")
+                )
+                return
+
             # Set up organizer callbacks
             self.organizer.set_progress_callback(self._update_progress)
             self.organizer.set_status_callback(self._update_status)
-            
+
             if preview_only:
                 # For preview, just analyze what would happen
                 self._update_status("Analyzing files for preview...")
                 session_id = self.db.start_session()
-                
+
                 try:
                     total_files = 0
                     for path_str in all_paths:
@@ -774,21 +782,25 @@ class FileOrganizerApp:
                             total_files += 1
                         elif path.is_dir():
                             total_files += sum(1 for f in path.rglob('*') if f.is_file())
-                    
-                    self.root.after(0, lambda: self.log_to_console(f"Would process {total_files} files", "blue"))
+
+                    self.root.after(
+                        0,
+                        lambda: self.log_to_console(f"Would process {total_files} files", "blue")
+                    )
                     self.root.after(0, lambda: self._update_status("Preview complete"))
-                    
+
                 finally:
                     self.db.end_session(session_id)
+
             else:
                 # Actual organization
-                stats = self.organizer.organize_folders(all_paths)
-                
+                stats = self.organizer.organize_folders(all_paths, target)  # ✅ FIXED
+
                 # Update UI in main thread
                 self.root.after(0, self._organization_complete, stats)
-            
+
         except Exception as e:
-            self.logger.error(f"Organization error: {e}")
+            self.logger.error(f"Organization error: {e}", exc_info=True)
             self.root.after(0, self._organization_error, str(e))
         finally:
             # Re-enable buttons
@@ -846,6 +858,7 @@ class FileOrganizerApp:
                     session_id = None
 
             if not session_id:
+                print(session_id)
                 messagebox.showinfo("No Operations", "No operations to undo.")
                 return
 
