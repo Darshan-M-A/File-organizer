@@ -1601,3 +1601,24 @@
 2025-09-27 00:33:54,548 - __main__ - INFO - Starting File Organizer Pro
 >>>>>>> 772e68b5281020849fe4f3ca551883d016fcefd8
 2025-09-29 10:43:32,202 - __main__ - INFO - Starting File Organizer Pro
+2025-10-02 18:20:03,545 - __main__ - INFO - Starting File Organizer Pro
+2025-10-02 18:20:31,285 - gui.main_window - ERROR - Organization error: FileOrganizer.organize_folders() missing 1 required positional argument: 'target_folder'
+2025-10-02 18:20:51,331 - __main__ - INFO - Starting File Organizer Pro
+2025-10-02 18:23:37,843 - __main__ - INFO - Starting File Organizer Pro
+2025-10-02 18:23:51,050 - gui.main_window - ERROR - Organization error: FileOrganizer.organize_folders() missing 1 required positional argument: 'target_folder'
+2025-10-02 18:26:35,009 - __main__ - INFO - Starting File Organizer Pro
+2025-10-02 18:35:23,808 - __main__ - INFO - Starting File Organizer Pro
+2025-10-02 18:35:37,240 - core.organizer - INFO - Counting files...
+2025-10-02 18:35:37,242 - core.organizer - INFO - Organizing: test_files
+2025-10-02 18:35:37,244 - core.organizer - INFO - Processing: Data.py
+2025-10-02 18:35:37,294 - core.organizer - INFO - Processing: database.db
+2025-10-02 18:35:37,302 - core.organizer - INFO - Processing: database.sqbpro
+2025-10-02 18:35:37,309 - core.organizer - INFO - Processing: notes.txt
+2025-10-02 18:35:37,318 - core.organizer - INFO - Processing: photo.jpg
+2025-10-02 18:35:37,327 - core.organizer - INFO - Processing: randomfile.abc
+2025-10-02 18:35:37,337 - core.organizer - INFO - Processing: report.docx
+2025-10-02 18:35:37,346 - core.organizer - INFO - Processing: slides.pptx
+2025-10-02 18:35:37,356 - core.organizer - INFO - Processing: song.mp3
+2025-10-02 18:35:37,366 - core.organizer - INFO - Processing: spreadsheet.xlsx
+2025-10-02 18:35:37,374 - core.organizer - INFO - Processing: video.mp4
+2025-10-02 18:35:37,383 - core.organizer - INFO - Organization complete! Organized 11 files
