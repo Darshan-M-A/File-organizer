@@ -46,7 +46,7 @@ cd File-organizer
 pip install -r requirements.txt
 
 # Run the application
-python main.py
+python organize.py
 ```
 
 ### Using Setup.py
@@ -74,7 +74,7 @@ python build_executable.py --clean
 
 1. **Launch the Application**
    ```bash
-   python main.py
+   python organize.py
    ```
 
 2. **Add Folders to Organize**
@@ -163,6 +163,11 @@ file-organizer/
 │   ├── themes.py         # Theme management
 │   ├── components.py     # Reusable GUI components
 │   └── dialogs.py        # Dialog windows
+├── modules/
+│   ├── __init__.py
+│   ├── mail_reminder.py
+│   ├── malware_detector.py
+│   └── scanner.py
 ├── utils/                 # Utility modules
 │   ├── __init__.py
 │   ├── file_utils.py     # File operations utilities
