@@ -79,46 +79,45 @@ class FileOrganizer:
             raise
 
         finally:
-            # Ensure session always ends
             self.db.end_session(session_id)
     
     def _organize_folder(self, folder_path: str, session_id: str, 
                          processed_offset: int, total_files: int, target_folder: Path) -> Dict[str, int]:
-        folder = Path(folder_path)
-        if not folder.exists() or not folder.is_dir():
-            raise ValueError(f"Invalid folder path: {folder_path}")
-        
-        stats = {
-            'organized_files': 0,
-            'skipped_files': 0,
-            'errors': 0,
-            'duplicates': 0,
-            'processed': 0
-        }
-        
-        self._update_status(f"Organizing: {folder.name}")
-        
-        if self.config.get('organize_subdirs', False):
-            files_to_process = list(folder.rglob('*'))
-        else:
-            files_to_process = list(folder.iterdir())
-        
+        path = Path(folder_path)
+        stats = {'organized_files': 0, 'skipped_files': 0, 'errors': 0, 'duplicates': 0, 'processed': 0}
+
+        if not path.exists():
+            self.logger.warning(f"Path does not exist: {folder_path}")
+            return stats
+
+        # If path is a file, process it directly
+        if path.is_file():
+            try:
+                result = self._organize_file(path, target_folder, session_id)
+                stats[result] += 1
+                stats['processed'] = 1
+            except Exception as e:
+                self.logger.error(f"Error processing {path}: {e}", exc_info=True)
+                stats['errors'] += 1
+                stats['processed'] = 1
+            return stats
+
+        # Directory processing
+        self._update_status(f"Organizing: {path.name}")
+        files_to_process = list(path.rglob('*')) if self.config.get('organize_subdirs', False) else list(path.iterdir())
         files_to_process = [f for f in files_to_process if f.is_file()]
-        
+
         for i, file_path in enumerate(files_to_process):
             if self._should_stop:
                 break
             try:
-                progress = int(((processed_offset + i + 1) / total_files) * 100)
+                progress = int(((processed_offset + i + 1) / total_files) * 100) if total_files else 0
                 self._update_progress(progress, f"Processing: {file_path.name}")
-                
+
                 result = self._organize_file(file_path, target_folder, session_id)
-                if result in stats:
-                    stats[result] += 1
-                else:
-                    stats['errors'] += 1  # fallback for unexpected
+                stats[result] = stats.get(result, 0) + 1
                 stats['processed'] += 1
-                
+
             except Exception as e:
                 self.logger.error(f"Error processing {file_path}: {e}", exc_info=True)
                 stats['errors'] += 1
@@ -127,7 +126,7 @@ class FileOrganizer:
                     session_id, 'organize', str(file_path),
                     success=False, error_message=str(e)
                 )
-        
+
         return stats
     
     def _organize_file(self, file_path: Path, target_folder: Path, session_id: str) -> str:
@@ -135,8 +134,6 @@ class FileOrganizer:
             return 'skipped_files'
         
         category = self._get_file_category(file_path)
-        
-        # Create category folder safely
         category_folder = target_folder / category
         category_folder.mkdir(parents=True, exist_ok=True)
         
@@ -163,7 +160,7 @@ class FileOrganizer:
                     )
                     return 'duplicates'
                 else:
-                    destination.unlink(missing_ok=True)  # remove old file before overwrite
+                    destination.unlink(missing_ok=True)
         
         file_size = file_path.stat().st_size
         file_hash = get_file_hash(file_path) if self.config.get('track_duplicates', False) else None
@@ -171,7 +168,6 @@ class FileOrganizer:
         
         try:
             shutil.move(str(file_path), str(destination))
-            
             self.db.log_operation(
                 session_id, 'move', str(file_path), str(destination),
                 file_size=file_size, file_hash=file_hash,
@@ -194,7 +190,6 @@ class FileOrganizer:
         for rule in self.config.get('custom_rules', []):
             if self._match_custom_rule(file_path, rule):
                 return rule['category']
-        # FIX: treat config as dict
         categories = self.config.get('categories', {})
         return get_file_category(file_path, categories)
     
@@ -243,18 +238,19 @@ class FileOrganizer:
             return False
     
     def _count_files(self, folder_path: str) -> int:
-        folder = Path(folder_path)
-        if not folder.exists():
+        """Safely count files for both directories and single files."""
+        path = Path(folder_path)
+        if not path.exists():
             return 0
-        
+        if path.is_file():
+            return 1
         if self.config.get('organize_subdirs', False):
-            return sum(1 for f in folder.rglob('*') if f.is_file())
-        else:
-            return sum(1 for f in folder.iterdir() if f.is_file())
+            return sum(1 for f in path.rglob('*') if f.is_file())
+        return sum(1 for f in path.iterdir() if f.is_file())
     
     def _update_progress(self, percentage: int, message: str = ""):
         if self._progress_callback:
-            self._progress_callback(percentage, message)  # FIX: match annotation
+            self._progress_callback(percentage, message)
             if message:
                 self._update_status(message)
     

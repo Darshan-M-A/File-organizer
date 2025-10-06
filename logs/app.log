@@ -1622,3 +1622,181 @@
 2025-10-02 18:35:37,366 - core.organizer - INFO - Processing: spreadsheet.xlsx
 2025-10-02 18:35:37,374 - core.organizer - INFO - Processing: video.mp4
 2025-10-02 18:35:37,383 - core.organizer - INFO - Organization complete! Organized 11 files
+2025-10-05 13:22:52,815 - __main__ - INFO - Starting File Organizer Pro
+2025-10-05 13:24:24,679 - core.organizer - INFO - Counting files...
+2025-10-05 13:24:24,680 - core.organizer - ERROR - Error organizing folders: [WinError 267] The directory name is invalid: 'D:\\test_files\\Data.py'
+Traceback (most recent call last):
+  File "d:\File-organizer\core\organizer.py", line 52, in organize_folders
+    total_files = sum(self._count_files(fp) for fp in folder_paths)
+  File "d:\File-organizer\core\organizer.py", line 52, in <genexpr>
+    total_files = sum(self._count_files(fp) for fp in folder_paths)
+                      ~~~~~~~~~~~~~~~~~^^^^
+  File "d:\File-organizer\core\organizer.py", line 253, in _count_files
+    return sum(1 for f in folder.iterdir() if f.is_file())
+                          ~~~~~~~~~~~~~~^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 575, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+NotADirectoryError: [WinError 267] The directory name is invalid: 'D:\\test_files\\Data.py'
+2025-10-05 13:27:42,963 - core.organizer - INFO - Counting files...
+2025-10-05 13:27:42,964 - core.organizer - ERROR - Error organizing folders: [WinError 267] The directory name is invalid: 'D:\\test_files\\Data.py'
+Traceback (most recent call last):
+  File "d:\File-organizer\core\organizer.py", line 52, in organize_folders
+    total_files = sum(self._count_files(fp) for fp in folder_paths)
+  File "d:\File-organizer\core\organizer.py", line 52, in <genexpr>
+    total_files = sum(self._count_files(fp) for fp in folder_paths)
+                      ~~~~~~~~~~~~~~~~~^^^^
+  File "d:\File-organizer\core\organizer.py", line 253, in _count_files
+    return sum(1 for f in folder.iterdir() if f.is_file())
+                          ~~~~~~~~~~~~~~^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 575, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+NotADirectoryError: [WinError 267] The directory name is invalid: 'D:\\test_files\\Data.py'
+2025-10-05 13:33:42,035 - core.organizer - INFO - Counting files...
+2025-10-05 13:33:42,036 - core.organizer - ERROR - Error organizing folders: [WinError 267] The directory name is invalid: 'D:\\test_files\\Data - Copy.py'
+Traceback (most recent call last):
+  File "d:\File-organizer\core\organizer.py", line 52, in organize_folders
+    total_files = sum(self._count_files(fp) for fp in folder_paths)
+  File "d:\File-organizer\core\organizer.py", line 52, in <genexpr>
+    total_files = sum(self._count_files(fp) for fp in folder_paths)
+                      ~~~~~~~~~~~~~~~~~^^^^
+  File "d:\File-organizer\core\organizer.py", line 253, in _count_files
+    return sum(1 for f in folder.iterdir() if f.is_file())
+                          ~~~~~~~~~~~~~~^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py", line 575, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+NotADirectoryError: [WinError 267] The directory name is invalid: 'D:\\test_files\\Data - Copy.py'
+2025-10-05 13:40:57,545 - __main__ - INFO - Starting File Organizer Pro
+2025-10-05 13:42:39,875 - core.organizer - INFO - Counting files...
+2025-10-05 13:42:40,060 - core.organizer - INFO - Organization complete! Organized 13 files
+2025-10-05 13:44:29,781 - __main__ - INFO - Starting File Organizer Pro
+2025-10-05 13:46:42,112 - core.organizer - INFO - Counting files...
+2025-10-05 13:46:42,115 - core.organizer - INFO - Organizing: test_files
+2025-10-05 13:46:42,120 - core.organizer - INFO - Processing: Data - Copy.py
+2025-10-05 13:46:42,184 - core.organizer - INFO - Processing: Data.py
+2025-10-05 13:46:42,197 - core.organizer - INFO - Processing: database.db
+2025-10-05 13:46:42,206 - core.organizer - INFO - Processing: database.sqbpro
+2025-10-05 13:46:42,215 - core.organizer - INFO - Processing: notes.txt
+2025-10-05 13:46:42,225 - core.organizer - INFO - Processing: photo.jpg
+2025-10-05 13:46:42,235 - core.organizer - INFO - Processing: randomfile.abc
+2025-10-05 13:46:42,244 - core.organizer - INFO - Processing: report.docx
+2025-10-05 13:46:42,255 - core.organizer - INFO - Processing: slides.pptx
+2025-10-05 13:46:42,264 - core.organizer - INFO - Processing: song.mp3
+2025-10-05 13:46:42,273 - core.organizer - INFO - Processing: spreadsheet.xlsx
+2025-10-05 13:46:42,281 - core.organizer - INFO - Processing: video.mp4
+2025-10-05 13:46:42,289 - core.organizer - INFO - Organization complete! Organized 12 files
+2025-10-05 14:02:15,015 - __main__ - INFO - Starting File Organizer Pro
+2025-10-05 14:02:24,346 - gui.main_window - ERROR - Failed to fetch session operations
+Traceback (most recent call last):
+  File "d:\File-organizer\gui\main_window.py", line 882, in undo_organization
+    cur.execute(
+    ~~~~~~~~~~~^
+        "SELECT original_path, destination_path FROM operations "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "WHERE session_id=? AND action='move'", (session_id,)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: no such table: operations
+2025-10-05 14:04:31,497 - gui.main_window - ERROR - Failed to fetch session operations
+Traceback (most recent call last):
+  File "d:\File-organizer\gui\main_window.py", line 882, in undo_organization
+    cur.execute(
+    ~~~~~~~~~~~^
+        "SELECT original_path, destination_path FROM operations "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "WHERE session_id=? AND action='move'", (session_id,)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: no such table: operations
+2025-10-05 14:54:15,909 - gui.main_window - ERROR - Failed to fetch session operations
+Traceback (most recent call last):
+  File "d:\File-organizer\gui\main_window.py", line 882, in undo_organization
+    cur.execute(
+    ~~~~~~~~~~~^
+        "SELECT original_path, destination_path FROM file_operations "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "WHERE session_id=? AND action='move'", (session_id,)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: no such table: operations
+2025-10-05 14:54:25,887 - __main__ - INFO - Starting File Organizer Pro
+2025-10-05 14:54:30,205 - gui.main_window - ERROR - Failed to fetch session operations
+Traceback (most recent call last):
+  File "d:\File-organizer\gui\main_window.py", line 882, in undo_organization
+    cur.execute(
+    ~~~~~~~~~~~^
+        "SELECT original_path, destination_path FROM file_operations "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "WHERE session_id=? AND action='move'", (session_id,)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: no such column: original_path
+2025-10-05 14:55:19,184 - __main__ - INFO - Starting File Organizer Pro
+2025-10-05 14:55:23,218 - gui.main_window - ERROR - Failed to fetch session operations
+Traceback (most recent call last):
+  File "d:\File-organizer\gui\main_window.py", line 882, in undo_organization
+    cur.execute(
+    ~~~~~~~~~~~^
+        "SELECT source_path, destination_path FROM file_operations "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "WHERE session_id=? AND action='move'", (session_id,)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: no such column: action
+2025-10-05 14:56:15,451 - __main__ - INFO - Starting File Organizer Pro
+2025-10-05 14:57:45,757 - core.organizer - INFO - Counting files...
+2025-10-05 14:57:45,758 - core.organizer - INFO - Organizing: test_files
+2025-10-05 14:57:45,760 - core.organizer - INFO - Processing: Data - Copy.py
+2025-10-05 14:57:45,802 - core.organizer - INFO - Processing: Data.py
+2025-10-05 14:57:45,814 - core.organizer - INFO - Processing: database.db
+2025-10-05 14:57:45,824 - core.organizer - INFO - Processing: database.sqbpro
+2025-10-05 14:57:45,835 - core.organizer - INFO - Processing: notes.txt
+2025-10-05 14:57:45,847 - core.organizer - INFO - Processing: photo.jpg
+2025-10-05 14:57:45,858 - core.organizer - INFO - Processing: randomfile.abc
+2025-10-05 14:57:45,870 - core.organizer - INFO - Processing: report.docx
+2025-10-05 14:57:45,881 - core.organizer - INFO - Processing: slides.pptx
+2025-10-05 14:57:45,894 - core.organizer - INFO - Processing: song.mp3
+2025-10-05 14:57:45,908 - core.organizer - INFO - Processing: spreadsheet.xlsx
+2025-10-05 14:57:45,922 - core.organizer - INFO - Processing: video.mp4
+2025-10-05 14:57:45,937 - core.organizer - INFO - Organization complete! Organized 12 files
+2025-10-06 09:35:09,187 - __main__ - INFO - Starting File Organizer Pro
+2025-10-06 09:41:11,748 - __main__ - INFO - Starting File Organizer Pro
+2025-10-06 09:47:38,592 - __main__ - INFO - Starting File Organizer Pro
+2025-10-06 09:49:51,790 - __main__ - INFO - Starting File Organizer Pro
+2025-10-06 09:52:43,719 - __main__ - INFO - Starting File Organizer Pro
+2025-10-06 09:57:52,040 - __main__ - INFO - Starting File Organizer Pro
+2025-10-06 09:58:18,428 - core.organizer - INFO - Counting files...
+2025-10-06 09:58:18,440 - core.organizer - INFO - Organizing: test_files
+2025-10-06 09:58:18,450 - core.organizer - INFO - Organization complete! Organized 0 files
+2025-10-06 09:59:48,250 - core.organizer - INFO - Counting files...
+2025-10-06 09:59:48,254 - core.organizer - INFO - Organizing: test_files
+2025-10-06 09:59:48,257 - core.organizer - INFO - Processing: Data - Copy.py
+2025-10-06 09:59:48,322 - core.organizer - INFO - Processing: Data.py
+2025-10-06 09:59:48,332 - core.organizer - INFO - Processing: database.db
+2025-10-06 09:59:48,342 - core.organizer - INFO - Processing: database.sqbpro
+2025-10-06 09:59:48,351 - core.organizer - INFO - Processing: notes.txt
+2025-10-06 09:59:48,361 - core.organizer - INFO - Processing: photo.jpg
+2025-10-06 09:59:48,370 - core.organizer - INFO - Processing: randomfile.abc
+2025-10-06 09:59:48,379 - core.organizer - INFO - Processing: report.docx
+2025-10-06 09:59:48,387 - core.organizer - INFO - Processing: slides.pptx
+2025-10-06 09:59:48,395 - core.organizer - INFO - Processing: song.mp3
+2025-10-06 09:59:48,404 - core.organizer - INFO - Processing: spreadsheet.xlsx
+2025-10-06 09:59:48,412 - core.organizer - INFO - Processing: video.mp4
+2025-10-06 09:59:48,421 - core.organizer - INFO - Organization complete! Organized 12 files
+2025-10-06 10:00:13,355 - modules.scanner - ERROR - Error extracting image metadata for D:\test_files\photo.jpg
+Traceback (most recent call last):
+  File "d:\File-organizer\modules\scanner.py", line 217, in _extract_image_metadata
+    with Image.open(file_path) as img: # type: ignore
+         ~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\PIL\Image.py", line 3498, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'D:\\test_files\\photo.jpg'
+2025-10-06 10:00:13,390 - modules.scanner - INFO - Directory scan completed in 0.47 seconds
+2025-10-06 10:05:57,665 - __main__ - INFO - Starting File Organizer Pro
