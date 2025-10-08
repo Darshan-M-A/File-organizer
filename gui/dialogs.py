@@ -744,7 +744,7 @@ class MailSetupDialog:
         """Create the mail setup dialog"""
         self.dialog = tk.Toplevel(self.parent)
         self.dialog.title("Email Setup - File Organizer Pro")
-        self.dialog.geometry("500x400")
+        self.dialog.geometry("500x500")
         self.dialog.resizable(False, False)
         self.dialog.transient(self.parent)
         self.dialog.grab_set()
