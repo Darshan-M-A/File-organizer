@@ -744,7 +744,7 @@ class MailSetupDialog:
         """Create the mail setup dialog"""
         self.dialog = tk.Toplevel(self.parent)
         self.dialog.title("Email Setup - File Organizer Pro")
-        self.dialog.geometry("500x400")
+        self.dialog.geometry("500x500")
         self.dialog.resizable(False, False)
         self.dialog.transient(self.parent)
         self.dialog.grab_set()
@@ -831,23 +831,44 @@ class MailSetupDialog:
         self.recipients_text.insert('1.0', '\n'.join(recipients))
     
     def _test_connection(self):
-        """Test email connection"""
+        """Test email connection with clear Gmail instructions"""
         try:
             from modules.mail_reminder import MailReminderService
             mail_service = MailReminderService(self.config)
-            
-            smtp_server = self.smtp_server_var.get()
+
+            smtp_server = self.smtp_server_var.get().strip()
             smtp_port = int(self.smtp_port_var.get())
-            email = self.email_var.get()
-            password = self.password_var.get()
-            
-            if mail_service._test_connection(smtp_server, smtp_port, email, password):
+            email = self.email_var.get().strip()
+            password = self.password_var.get().strip()
+
+            if not all([smtp_server, smtp_port, email, password]):
+                messagebox.showwarning("Missing Info", "Please fill in all fields before testing.")
+                return
+
+            success = mail_service._test_connection(smtp_server, smtp_port, email, password)
+
+            if success:
                 messagebox.showinfo("Test Successful", "Email connection test successful!")
             else:
-                messagebox.showerror("Test Failed", "Email connection test failed. Please check your settings.")
-                
+                # Give Gmail-specific guidance if using smtp.gmail.com
+                if smtp_server.lower() == "smtp.gmail.com":
+                    messagebox.showerror(
+                        "Test Failed",
+                        ("Email connection test failed.\n\n"
+                        "Possible reasons for Gmail:\n"
+                        "1. Incorrect email or App Password\n"
+                        "2. Two-factor authentication enabled\n"
+                        "3. You must use an App Password: https://support.google.com/mail/?p=BadCredentials")
+                    )
+                else:
+                    messagebox.showerror(
+                        "Test Failed",
+                        "Email connection test failed. Please check your email, password, and SMTP settings."
+                    )
+
         except Exception as e:
-            messagebox.showerror("Test Error", f"Error testing connection: {e}")
+            messagebox.showerror("Test Error", f"Error testing connection:\n{e}")
+
     
     def _save(self):
         """Save email settings"""

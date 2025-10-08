@@ -560,8 +560,7 @@ class FileOrganizerApp:
         if dialog.result:
             self.log_to_console("Email settings configured", "green")
             
-    
-    from tkinter import messagebox
+
 
     def _show_scan_results(self, scan_results):
         """Display a summary popup for one or more scan results."""
