@@ -1800,3 +1800,109 @@ Traceback (most recent call last):
 PIL.UnidentifiedImageError: cannot identify image file 'D:\\test_files\\photo.jpg'
 2025-10-06 10:00:13,390 - modules.scanner - INFO - Directory scan completed in 0.47 seconds
 2025-10-06 10:05:57,665 - __main__ - INFO - Starting File Organizer Pro
+2025-10-06 11:46:28,315 - __main__ - INFO - Starting File Organizer Pro
+2025-10-07 14:58:56,964 - __main__ - INFO - Starting File Organizer Pro
+2025-10-07 15:03:45,312 - __main__ - INFO - Starting File Organizer Pro
+2025-10-07 15:04:30,418 - __main__ - INFO - Starting File Organizer Pro
+2025-10-07 15:05:21,354 - __main__ - INFO - Starting File Organizer Pro
+2025-10-07 15:12:50,622 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:44:50,105 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:45:12,072 - modules.scanner - ERROR - Error extracting image metadata for D:\test_files\photo.jpg
+Traceback (most recent call last):
+  File "d:\File-organizer\modules\scanner.py", line 217, in _extract_image_metadata
+    with Image.open(file_path) as img: # type: ignore
+         ~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\PIL\Image.py", line 3498, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'D:\\test_files\\photo.jpg'
+2025-10-08 15:45:12,110 - modules.scanner - INFO - Directory scan completed in 0.62 seconds
+2025-10-08 15:45:55,367 - modules.scanner - ERROR - Error extracting archive metadata for D:\$RECYCLE.BIN\S-1-5-21-2166916319-1718789095-640820038-1001\$I3E53GX.zip
+Traceback (most recent call last):
+  File "d:\File-organizer\modules\scanner.py", line 283, in _extract_archive_metadata
+    with zipfile.ZipFile(file_path, 'r') as zf:
+         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1385, in __init__
+    self._RealGetContents()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1452, in _RealGetContents
+    raise BadZipFile("File is not a zip file")
+zipfile.BadZipFile: File is not a zip file
+2025-10-08 15:45:56,819 - modules.scanner - ERROR - Error extracting archive metadata for D:\$RECYCLE.BIN\S-1-5-21-2166916319-1718789095-640820038-1001\$IX5ICGC.zip
+Traceback (most recent call last):
+  File "d:\File-organizer\modules\scanner.py", line 283, in _extract_archive_metadata
+    with zipfile.ZipFile(file_path, 'r') as zf:
+         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1385, in __init__
+    self._RealGetContents()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1452, in _RealGetContents
+    raise BadZipFile("File is not a zip file")
+zipfile.BadZipFile: File is not a zip file
+2025-10-08 15:46:17,201 - modules.scanner - ERROR - Error extracting archive metadata for D:\$RECYCLE.BIN\S-1-5-21-2166916319-1718789095-640820038-1001\$I3E53GX.zip
+Traceback (most recent call last):
+  File "d:\File-organizer\modules\scanner.py", line 283, in _extract_archive_metadata
+    with zipfile.ZipFile(file_path, 'r') as zf:
+         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1385, in __init__
+    self._RealGetContents()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1452, in _RealGetContents
+    raise BadZipFile("File is not a zip file")
+zipfile.BadZipFile: File is not a zip file
+2025-10-08 15:46:18,017 - modules.scanner - ERROR - Error extracting archive metadata for D:\$RECYCLE.BIN\S-1-5-21-2166916319-1718789095-640820038-1001\$IX5ICGC.zip
+Traceback (most recent call last):
+  File "d:\File-organizer\modules\scanner.py", line 283, in _extract_archive_metadata
+    with zipfile.ZipFile(file_path, 'r') as zf:
+         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1385, in __init__
+    self._RealGetContents()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1452, in _RealGetContents
+    raise BadZipFile("File is not a zip file")
+zipfile.BadZipFile: File is not a zip file
+2025-10-08 15:47:00,129 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:47:11,926 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:47:24,254 - modules.scanner - ERROR - Error extracting archive metadata for D:\$RECYCLE.BIN\S-1-5-21-2166916319-1718789095-640820038-1001\$I3E53GX.zip
+Traceback (most recent call last):
+  File "d:\File-organizer\modules\scanner.py", line 283, in _extract_archive_metadata
+    with zipfile.ZipFile(file_path, 'r') as zf:
+         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1385, in __init__
+    self._RealGetContents()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1452, in _RealGetContents
+    raise BadZipFile("File is not a zip file")
+zipfile.BadZipFile: File is not a zip file
+2025-10-08 15:47:24,885 - modules.scanner - ERROR - Error extracting archive metadata for D:\$RECYCLE.BIN\S-1-5-21-2166916319-1718789095-640820038-1001\$IX5ICGC.zip
+Traceback (most recent call last):
+  File "d:\File-organizer\modules\scanner.py", line 283, in _extract_archive_metadata
+    with zipfile.ZipFile(file_path, 'r') as zf:
+         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1385, in __init__
+    self._RealGetContents()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\zipfile\__init__.py", line 1452, in _RealGetContents
+    raise BadZipFile("File is not a zip file")
+zipfile.BadZipFile: File is not a zip file
+2025-10-08 15:59:11,359 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:00:00,609 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:00:13,897 - modules.scanner - ERROR - Error extracting image metadata for D:\test_files\photo.jpg
+Traceback (most recent call last):
+  File "d:\File-organizer\modules\scanner.py", line 222, in _extract_image_metadata
+    with Image.open(file_path) as img: # type: ignore
+         ~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\PIL\Image.py", line 3498, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'D:\\test_files\\photo.jpg'
+2025-10-08 16:00:13,903 - modules.scanner - INFO - Directory scan completed in 0.38 seconds
+2025-10-08 16:05:06,575 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:05:11,709 - modules.scanner - INFO - Directory scan completed in 0.17 seconds
+2025-10-08 16:06:14,302 - modules.scanner - INFO - Directory scan completed in 0.01 seconds
+2025-10-08 16:08:14,650 - modules.scanner - INFO - Directory scan completed in 52.58 seconds
+2025-10-08 16:16:24,212 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:16:36,735 - modules.scanner - INFO - Directory scan completed in 0.13 seconds
+2025-10-08 16:16:36,736 - modules.scanner - INFO - {'directory': 'D:\\test_files', 'scan_time': '2025-10-08T16:16:36.606019', 'recursive': True, 'include_hidden': False, 'files': [{'path': 'D:\\test_files\\Data.py', 'name': 'Data.py', 'extension': '.py', 'size': 1193, 'created': '2025-09-15T20:05:42.022977', 'modified': '2025-09-15T09:57:08.518314', 'accessed': '2025-10-08T16:06:14.290939', 'mime_type': 'text/x-python', 'is_empty': False, 'hash': '4b41ba149263732dbe34e4f170558d88', 'metadata': {'line_count_sample': 39, 'char_count_sample': 1024, 'encoding': 'utf-8', 'file_type': 'code', 'language': 'py'}, 'category': 'Others'}, {'path': 'D:\\test_files\\notes.txt', 'name': 'notes.txt', 'extension': '.txt', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.245496', 'accessed': '2025-10-08T16:06:14.297660', 'mime_type': 'text/plain', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {'line_count_sample': 1, 'char_count_sample': 21, 'encoding': 'utf-8'}, 'category': 'Documents'}, {'path': 'D:\\test_files\\database.db', 'name': 'database.db', 'extension': '.db', 'size': 16384, 'created': '2025-09-15T20:05:42.094070', 'modified': '2025-09-12T01:41:48.110103', 'accessed': '2025-10-08T16:06:14.290939', 'mime_type': None, 'is_empty': False, 'hash': '1dacd793137aa4cfc965be6589d23a6e', 'metadata': {}, 'category': 'Others'}, {'path': 'D:\\test_files\\randomfile.abc', 'name': 'randomfile.abc', 'extension': '.abc', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.294377', 'accessed': '2025-10-08T16:06:14.295785', 'mime_type': None, 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Others'}, {'path': 'D:\\test_files\\photo.jpg', 'name': 'photo.jpg', 'extension': '.jpg', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.261285', 'accessed': '2025-10-08T16:06:14.296314', 'mime_type': 'image/jpeg', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {'valid': False, 'error': 'unrecognized image header'}, 'category': 'Images'}, {'path': 'D:\\test_files\\report.docx', 'name': 'report.docx', 'extension': '.docx', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.224216', 'accessed': '2025-10-08T16:06:14.297660', 'mime_type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Documents'}, {'path': 'D:\\test_files\\song.mp3', 'name': 'song.mp3', 'extension': '.mp3', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.267887', 'accessed': '2025-10-08T16:06:14.297660', 'mime_type': 'audio/mpeg', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Audio'}, {'path': 'D:\\test_files\\slides.pptx', 'name': 'slides.pptx', 'extension': '.pptx', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.276960', 'accessed': '2025-10-08T16:06:14.297660', 'mime_type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Others'}, {'path': 'D:\\test_files\\spreadsheet.xlsx', 'name': 'spreadsheet.xlsx', 'extension': '.xlsx', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.276960', 'accessed': '2025-10-08T16:06:14.297660', 'mime_type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Documents'}, {'path': 'D:\\test_files\\video.mp4', 'name': 'video.mp4', 'extension': '.mp4', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.276960', 'accessed': '2025-10-08T16:06:14.297660', 'mime_type': 'video/mp4', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Videos'}, {'path': 'D:\\test_files\\database.sqbpro', 'name': 'database.sqbpro', 'extension': '.sqbpro', 'size': 1081, 'created': '2025-09-15T20:05:42.098087', 'modified': '2025-09-10T17:30:09.072159', 'accessed': '2025-10-08T16:06:14.290939', 'mime_type': None, 'is_empty': False, 'hash': 'ffa30c0a0ac11990a2c9adccbe89c00d', 'metadata': {}, 'category': 'Others'}, {'path': 'D:\\test_files\\Data - Copy.py', 'name': 'Data - Copy.py', 'extension': '.py', 'size': 1193, 'created': '2025-10-05T13:28:31.385820', 'modified': '2025-09-15T09:57:08.518314', 'accessed': '2025-10-08T16:06:14.290939', 'mime_type': 'text/x-python', 'is_empty': False, 'hash': '4b41ba149263732dbe34e4f170558d88', 'metadata': {'line_count_sample': 39, 'char_count_sample': 1024, 'encoding': 'utf-8', 'file_type': 'code', 'language': 'py'}, 'category': 'Others'}], 'statistics': {'total_files': 12, 'total_size': 20019, 'file_types': {'.py': 2, '.txt': 1, '.db': 1, '.abc': 1, '.jpg': 1, '.docx': 1, '.mp3': 1, '.pptx': 1, '.xlsx': 1, '.mp4': 1, '.sqbpro': 1}, 'categories': {'Others': 6, 'Documents': 3, 'Images': 1, 'Audio': 1, 'Videos': 1}, 'largest_files': [{'path': 'D:\\test_files\\database.db', 'name': 'database.db', 'size': 16384}, {'path': 'D:\\test_files\\Data.py', 'name': 'Data.py', 'size': 1193}, {'path': 'D:\\test_files\\Data - Copy.py', 'name': 'Data - Copy.py', 'size': 1193}, {'path': 'D:\\test_files\\database.sqbpro', 'name': 'database.sqbpro', 'size': 1081}, {'path': 'D:\\test_files\\photo.jpg', 'name': 'photo.jpg', 'size': 21}, {'path': 'D:\\test_files\\report.docx', 'name': 'report.docx', 'size': 21}, {'path': 'D:\\test_files\\song.mp3', 'name': 'song.mp3', 'size': 21}, {'path': 'D:\\test_files\\slides.pptx', 'name': 'slides.pptx', 'size': 21}, {'path': 'D:\\test_files\\spreadsheet.xlsx', 'name': 'spreadsheet.xlsx', 'size': 21}, {'path': 'D:\\test_files\\video.mp4', 'name': 'video.mp4', 'size': 21}], 'oldest_files': [], 'newest_files': [], 'empty_files': [], 'duplicate_groups': {'4b41ba149263732dbe34e4f170558d88': [{'path': 'D:\\test_files\\Data.py', 'name': 'Data.py', 'size': 1193}, {'path': 'D:\\test_files\\Data - Copy.py', 'name': 'Data - Copy.py', 'size': 1193}], 'f30f68c2ec607099c3ade01dba0571d8': [{'path': 'D:\\test_files\\notes.txt', 'name': 'notes.txt', 'size': 21}, {'path': 'D:\\test_files\\randomfile.abc', 'name': 'randomfile.abc', 'size': 21}, {'path': 'D:\\test_files\\photo.jpg', 'name': 'photo.jpg', 'size': 21}, {'path': 'D:\\test_files\\report.docx', 'name': 'report.docx', 'size': 21}, {'path': 'D:\\test_files\\song.mp3', 'name': 'song.mp3', 'size': 21}, {'path': 'D:\\test_files\\slides.pptx', 'name': 'slides.pptx', 'size': 21}, {'path': 'D:\\test_files\\spreadsheet.xlsx', 'name': 'spreadsheet.xlsx', 'size': 21}, {'path': 'D:\\test_files\\video.mp4', 'name': 'video.mp4', 'size': 21}]}, 'total_size_formatted': '19.5 KB'}, 'errors': [], 'scan_duration': 0.1297321319580078}
+2025-10-08 16:22:29,263 - modules.scanner - INFO - Directory scan completed in 0.01 seconds
+2025-10-08 16:22:29,264 - modules.scanner - INFO - {'directory': 'D:\\test_files', 'scan_time': '2025-10-08T16:22:29.251410', 'recursive': True, 'include_hidden': False, 'files': [{'path': 'D:\\test_files\\Data - Copy.py', 'name': 'Data - Copy.py', 'extension': '.py', 'size': 1193, 'created': '2025-10-05T13:28:31.385820', 'modified': '2025-09-15T09:57:08.518314', 'accessed': '2025-10-08T16:16:36.732537', 'mime_type': 'text/x-python', 'is_empty': False, 'hash': '4b41ba149263732dbe34e4f170558d88', 'metadata': {'line_count_sample': 39, 'char_count_sample': 1024, 'encoding': 'utf-8', 'file_type': 'code', 'language': 'py'}, 'category': 'Others'}, {'path': 'D:\\test_files\\database.db', 'name': 'database.db', 'extension': '.db', 'size': 16384, 'created': '2025-09-15T20:05:42.094070', 'modified': '2025-09-12T01:41:48.110103', 'accessed': '2025-10-08T16:16:36.727185', 'mime_type': None, 'is_empty': False, 'hash': '1dacd793137aa4cfc965be6589d23a6e', 'metadata': {}, 'category': 'Others'}, {'path': 'D:\\test_files\\Data.py', 'name': 'Data.py', 'extension': '.py', 'size': 1193, 'created': '2025-09-15T20:05:42.022977', 'modified': '2025-09-15T09:57:08.518314', 'accessed': '2025-10-08T16:16:36.727185', 'mime_type': 'text/x-python', 'is_empty': False, 'hash': '4b41ba149263732dbe34e4f170558d88', 'metadata': {'line_count_sample': 39, 'char_count_sample': 1024, 'encoding': 'utf-8', 'file_type': 'code', 'language': 'py'}, 'category': 'Others'}, {'path': 'D:\\test_files\\database.sqbpro', 'name': 'database.sqbpro', 'extension': '.sqbpro', 'size': 1081, 'created': '2025-09-15T20:05:42.098087', 'modified': '2025-09-10T17:30:09.072159', 'accessed': '2025-10-08T16:16:36.732537', 'mime_type': None, 'is_empty': False, 'hash': 'ffa30c0a0ac11990a2c9adccbe89c00d', 'metadata': {}, 'category': 'Others'}, {'path': 'D:\\test_files\\notes.txt', 'name': 'notes.txt', 'extension': '.txt', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.245496', 'accessed': '2025-10-08T16:16:36.727185', 'mime_type': 'text/plain', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {'line_count_sample': 1, 'char_count_sample': 21, 'encoding': 'utf-8'}, 'category': 'Documents'}, {'path': 'D:\\test_files\\report.docx', 'name': 'report.docx', 'extension': '.docx', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.224216', 'accessed': '2025-10-08T16:16:36.727185', 'mime_type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Documents'}, {'path': 'D:\\test_files\\slides.pptx', 'name': 'slides.pptx', 'extension': '.pptx', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.276960', 'accessed': '2025-10-08T16:16:36.732537', 'mime_type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Others'}, {'path': 'D:\\test_files\\randomfile.abc', 'name': 'randomfile.abc', 'extension': '.abc', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.294377', 'accessed': '2025-10-08T16:16:36.727185', 'mime_type': None, 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Others'}, {'path': 'D:\\test_files\\song.mp3', 'name': 'song.mp3', 'extension': '.mp3', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.267887', 'accessed': '2025-10-08T16:16:36.732537', 'mime_type': 'audio/mpeg', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Audio'}, {'path': 'D:\\test_files\\photo.jpg', 'name': 'photo.jpg', 'extension': '.jpg', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.261285', 'accessed': '2025-10-08T16:16:36.727185', 'mime_type': 'image/jpeg', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {'valid': False, 'error': 'unrecognized image header'}, 'category': 'Images'}, {'path': 'D:\\test_files\\video.mp4', 'name': 'video.mp4', 'extension': '.mp4', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.276960', 'accessed': '2025-10-08T16:16:36.732537', 'mime_type': 'video/mp4', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Videos'}, {'path': 'D:\\test_files\\spreadsheet.xlsx', 'name': 'spreadsheet.xlsx', 'extension': '.xlsx', 'size': 21, 'created': '2025-09-10T13:09:28', 'modified': '2025-09-15T20:04:06.276960', 'accessed': '2025-10-08T16:16:36.732537', 'mime_type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'is_empty': False, 'hash': 'f30f68c2ec607099c3ade01dba0571d8', 'metadata': {}, 'category': 'Documents'}], 'statistics': {'total_files': 12, 'total_size': 20019, 'file_types': {'.py': 2, '.db': 1, '.sqbpro': 1, '.txt': 1, '.docx': 1, '.pptx': 1, '.abc': 1, '.mp3': 1, '.jpg': 1, '.mp4': 1, '.xlsx': 1}, 'categories': {'Others': 6, 'Documents': 3, 'Audio': 1, 'Images': 1, 'Videos': 1}, 'largest_files': [{'path': 'D:\\test_files\\database.db', 'name': 'database.db', 'size': 16384}, {'path': 'D:\\test_files\\Data - Copy.py', 'name': 'Data - Copy.py', 'size': 1193}, {'path': 'D:\\test_files\\Data.py', 'name': 'Data.py', 'size': 1193}, {'path': 'D:\\test_files\\database.sqbpro', 'name': 'database.sqbpro', 'size': 1081}, {'path': 'D:\\test_files\\notes.txt', 'name': 'notes.txt', 'size': 21}, {'path': 'D:\\test_files\\report.docx', 'name': 'report.docx', 'size': 21}, {'path': 'D:\\test_files\\slides.pptx', 'name': 'slides.pptx', 'size': 21}, {'path': 'D:\\test_files\\randomfile.abc', 'name': 'randomfile.abc', 'size': 21}, {'path': 'D:\\test_files\\song.mp3', 'name': 'song.mp3', 'size': 21}, {'path': 'D:\\test_files\\photo.jpg', 'name': 'photo.jpg', 'size': 21}], 'oldest_files': [], 'newest_files': [], 'empty_files': [], 'duplicate_groups': {'4b41ba149263732dbe34e4f170558d88': [{'path': 'D:\\test_files\\Data - Copy.py', 'name': 'Data - Copy.py', 'size': 1193}, {'path': 'D:\\test_files\\Data.py', 'name': 'Data.py', 'size': 1193}], 'f30f68c2ec607099c3ade01dba0571d8': [{'path': 'D:\\test_files\\notes.txt', 'name': 'notes.txt', 'size': 21}, {'path': 'D:\\test_files\\report.docx', 'name': 'report.docx', 'size': 21}, {'path': 'D:\\test_files\\slides.pptx', 'name': 'slides.pptx', 'size': 21}, {'path': 'D:\\test_files\\randomfile.abc', 'name': 'randomfile.abc', 'size': 21}, {'path': 'D:\\test_files\\song.mp3', 'name': 'song.mp3', 'size': 21}, {'path': 'D:\\test_files\\photo.jpg', 'name': 'photo.jpg', 'size': 21}, {'path': 'D:\\test_files\\video.mp4', 'name': 'video.mp4', 'size': 21}, {'path': 'D:\\test_files\\spreadsheet.xlsx', 'name': 'spreadsheet.xlsx', 'size': 21}]}, 'total_size_formatted': '19.5 KB'}, 'errors': [], 'scan_duration': 0.012432575225830078}
+2025-10-08 16:24:10,458 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:24:15,450 - modules.scanner - INFO - Directory scan completed in 0.18 seconds
