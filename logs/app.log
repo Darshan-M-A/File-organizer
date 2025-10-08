@@ -1920,3 +1920,7 @@ PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\darsh\\OneDri
 2025-10-08 16:31:50,165 - __main__ - INFO - Starting File Organizer Pro
 2025-10-08 16:39:12,496 - __main__ - INFO - Starting File Organizer Pro
 2025-10-08 16:43:03,200 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 17:09:03,626 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 17:09:58,600 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 17:19:55,562 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 17:20:04,981 - modules.scanner - INFO - Directory scan completed in 0.11 seconds
