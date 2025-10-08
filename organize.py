@@ -44,12 +44,6 @@ def move_file(file_path: str, target_folder: str):
     shutil.move(str(src), str(dest))
     return dest
 
-
-
-
-
-
-
 def setup_logging():
     """Setup application logging"""
     log_dir = app_dir / "logs"

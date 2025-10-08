@@ -1,489 +1,209 @@
-"""
-File Scanner Module
-Advanced file scanning, analysis, and metadata extraction
-
-This revised version fixes Pylance warnings and hardens runtime behaviour
-- Ensures Image and TAGS are always defined (even if Pillow isn't installed)
-- Avoids direct access to private attributes without safe guards
-- More robust config handling for categories
-- Better typing and small defensive improvements
-"""
-
 import os
-import hashlib
 import mimetypes
+import hashlib
 from pathlib import Path
-from typing import Dict, List, Optional, Any, Tuple, Set,cast
-import logging
 from datetime import datetime
-import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
-import time
 
-# Pillow imports guarded and defaulted so static analyzers don't complain
 try:
-    from PIL import Image  # type: ignore
-    from PIL.ExifTags import TAGS as PIL_TAGS  # type: ignore
+    from PIL import Image
+    from PIL.ExifTags import TAGS
     PIL_AVAILABLE = True
-    ImageType: Any = Image
-    TAGS: Dict[Any, Any] = PIL_TAGS  # keep name TAGS for compatibility
-except Exception:  # broad except as we want to be robust when PIL missing
-    ImageType = None
-    TAGS = {}
+except ImportError:
     PIL_AVAILABLE = False
-
+    TAGS = {}
 
 class FileScanner:
-    """Advanced file scanner with metadata extraction and analysis"""
-
-    def __init__(self, config: Any):
-        self.config = config
-        self.logger = logging.getLogger(__name__)
-        self.max_workers = self._safe_get(config, 'max_workers', 4)
-        self._scan_cancelled = False
-
-    # ---------------------- Public API ----------------------
-    def scan_directory(self, directory_path: Path, recursive: bool = True,
-                       include_hidden: bool = False) -> Dict[str, Any]:
-        """Comprehensive directory scan with detailed analysis"""
-        self._scan_cancelled = False
-        start_time = time.time()
-
-        scan_results: Dict[str, Any] = {
-            'directory': str(directory_path),
-            'scan_time': datetime.now().isoformat(),
-            'recursive': recursive,
-            'include_hidden': include_hidden,
-            'files': [],
-            'statistics': {
-                'total_files': 0,
-                'total_size': 0,
-                'file_types': {},
-                'categories': {},
-                'largest_files': [],
-                'oldest_files': [],
-                'newest_files': [],
-                'empty_files': [],
-                'duplicate_groups': {}
-            },
-            'errors': []
-        }
-
-        if not directory_path.exists():
-            raise ValueError(f"Directory does not exist: {directory_path}")
-
-        files_to_scan = self._get_files_list(directory_path, recursive, include_hidden)
-        scan_results['statistics']['total_files'] = len(files_to_scan)
-
-        # Scan files with threading
-        with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
-            future_to_file = {executor.submit(self._scan_single_file, p): p for p in files_to_scan}
-
-            for future in as_completed(future_to_file):
-                if self._scan_cancelled:
-                    break
-
-                file_path = future_to_file[future]
-                try:
-                    file_info = future.result()
-                    if file_info:
-                        scan_results['files'].append(file_info)
-                        self._update_statistics(scan_results['statistics'], file_info)
-                except Exception as e:  # capture per-file errors
-                    error_info = {
-                        'file': str(file_path),
-                        'error': str(e),
-                        'timestamp': datetime.now().isoformat()
-                    }
-                    scan_results['errors'].append(error_info)
-                    self.logger.exception(f"Error scanning {file_path}")
-
-        # Post-process statistics
-        self._finalize_statistics(scan_results['statistics'])
-
-        scan_duration = time.time() - start_time
-        scan_results['scan_duration'] = scan_duration
-
-        self.logger.info(f"Directory scan completed in {scan_duration:.2f} seconds")
-        return scan_results
-
-    # ---------------------- Helpers ----------------------
-    def _get_files_list(self, directory_path: Path, recursive: bool, include_hidden: bool) -> List[Path]:
-        """Get list of files to scan. Always returns a stable list."""
-        files: List[Path] = []
-        try:
-            if recursive:
-                # rglob will walk recursively; filter hidden files afterwards
-                for file_path in directory_path.rglob('*'):
-                    if file_path.is_file():
-                        if include_hidden or not self._is_hidden_file(file_path):
-                            files.append(file_path)
-            else:
-                for file_path in directory_path.iterdir():
-                    if file_path.is_file():
-                        if include_hidden or not self._is_hidden_file(file_path):
-                            files.append(file_path)
-        except Exception:
-            self.logger.exception("Error getting files list")
-
-        # Sort for deterministic processing order
-        files.sort()
-        return files
-
-    def _is_hidden_file(self, file_path: Path) -> bool:
-        """Check if file is hidden (basic check)."""
-        return file_path.name.startswith('.')
-
-    def _scan_single_file(self, file_path: Path) -> Optional[Dict[str, Any]]:
-        """Scan a single file and extract metadata"""
-        try:
-            if not file_path.exists():
-                return None
-
-            stat = file_path.stat()
-
-            file_info: Dict[str, Any] = {
-                'path': str(file_path),
-                'name': file_path.name,
-                'extension': file_path.suffix.lower(),
-                'size': stat.st_size,
-                'created': datetime.fromtimestamp(stat.st_ctime).isoformat(),
-                'modified': datetime.fromtimestamp(stat.st_mtime).isoformat(),
-                'accessed': datetime.fromtimestamp(stat.st_atime).isoformat(),
-                'mime_type': mimetypes.guess_type(str(file_path))[0],
-                'is_empty': stat.st_size == 0,
-                'hash': None,
-                'metadata': {}
-            }
-
-            # Calculate hash for duplicate detection (skip huge files)
-            if 0 < stat.st_size < 100 * 1024 * 1024:
-                file_info['hash'] = self._calculate_file_hash(file_path)
-
-            # Extract file-specific metadata
-            file_info['metadata'] = self._extract_metadata(file_path, file_info)
-
-            # Categorize file
-            file_info['category'] = self._categorize_file(file_path)
-
-            return file_info
-
-        except Exception:
-            self.logger.exception(f"Error scanning file {file_path}")
-            return None
-
-    def _calculate_file_hash(self, file_path: Path, algorithm: str = 'md5') -> str:
-        """Calculate file hash safely."""
-        try:
-            hash_func = hashlib.new(algorithm)
-            with open(file_path, 'rb') as f:
-                for chunk in iter(lambda: f.read(8192), b""):
-                    hash_func.update(chunk)
-            return hash_func.hexdigest()
-        except Exception:
-            self.logger.exception("Error calculating file hash")
-            return ""
-
-    def _extract_metadata(self, file_path: Path, file_info: Dict[str, Any]) -> Dict[str, Any]:
-        """Extract file-specific metadata"""
-        metadata: Dict[str, Any] = {}
-
-        try:
-            # Image metadata
-            if self._is_image_file(file_path) and PIL_AVAILABLE and ImageType is not None:
-                metadata.update(self._extract_image_metadata(file_path))
-
-            # Text file metadata
-            elif self._is_text_file(file_path):
-                metadata.update(self._extract_text_metadata(file_path))
-
-            # Archive metadata
-            elif self._is_archive_file(file_path):
-                metadata.update(self._extract_archive_metadata(file_path))
-
-        except Exception:
-            self.logger.exception(f"Error extracting metadata for {file_path}")
-
-        return metadata
-
-    def _extract_image_metadata(self, file_path: Path) -> Dict[str, Any]:
-        """Extract image metadata using Pillow safely."""
-        metadata: Dict[str, Any] = {}
-
-        if not PIL_AVAILABLE:
-            return metadata
-
-        try:
-            with Image.open(file_path) as img: # type: ignore
-                # Basic image properties
-                width = getattr(img, "width", None)
-                height = getattr(img, "height", None)
-                if width is not None and height is not None:
-                    metadata["dimensions"] = f"{width}x{height}"
-
-                metadata["format"] = getattr(img, "format", None)
-                metadata["mode"] = getattr(img, "mode", None)
-
-                # Extract EXIF data (if available)
-                exif_func = getattr(img, "_getexif", None)
-                if callable(exif_func):
-                    try:
-                        exif_result = exif_func()
-                    except Exception:
-                        exif_result = None
-
-                    if isinstance(exif_result, dict):  # ✅ type narrowed
-                        exif_data: Dict[str, Any] = {}
-                        for tag_id, value in exif_result.items():
-                            try:
-                                tag = TAGS.get(tag_id, tag_id)
-                                exif_data[str(tag)] = str(value)
-                            except Exception:
-                                continue
-                        if exif_data:
-                            metadata["exif"] = exif_data
-
-        except Exception:
-            self.logger.exception(f"Error extracting image metadata for {file_path}")
-
-        return metadata
-
-
-    def _extract_text_metadata(self, file_path: Path) -> Dict[str, Any]:
-        """Extract text file metadata"""
-        metadata: Dict[str, Any] = {}
-
-        try:
-            with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
-                content = f.read(1024)  # Read first 1KB safely
-                lines = content.split('\n')
-
-                metadata['line_count_sample'] = len(lines)
-                metadata['char_count_sample'] = len(content)
-                metadata['encoding'] = 'utf-8'
-
-                # Try to detect if it's a code file from extension
-                suffix = file_path.suffix.lower()
-                if suffix in {'.py', '.js', '.html', '.css', '.java', '.cpp'}:
-                    metadata['file_type'] = 'code'
-                    metadata['language'] = suffix.lstrip('.')
-
-        except Exception:
-            self.logger.exception(f"Error extracting text metadata for {file_path}")
-
-        return metadata
-
-    def _extract_archive_metadata(self, file_path: Path) -> Dict[str, Any]:
-        """Extract archive metadata"""
-        metadata: Dict[str, Any] = {}
-
-        try:
-            if file_path.suffix.lower() == '.zip':
-                import zipfile
-                with zipfile.ZipFile(file_path, 'r') as zf:
-                    metadata['archive_type'] = 'zip'
-                    metadata['file_count'] = len(zf.namelist())
-                    metadata['compressed_size'] = file_path.stat().st_size
-
-                    # Calculate uncompressed size
-                    uncompressed_size = sum(info.file_size for info in zf.infolist())
-                    metadata['uncompressed_size'] = uncompressed_size
-
-                    if uncompressed_size > 0:
-                        compression_ratio = (metadata['compressed_size'] / uncompressed_size) * 100
-                        metadata['compression_ratio'] = f"{compression_ratio:.1f}%"
-
-        except Exception:
-            self.logger.exception(f"Error extracting archive metadata for {file_path}")
-
-        return metadata
-
-    # ---------------------- Type checks ----------------------
-    def _is_image_file(self, file_path: Path) -> bool:
-        image_extensions = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.webp'}
-        return file_path.suffix.lower() in image_extensions
-
-    def _is_text_file(self, file_path: Path) -> bool:
-        text_extensions = {'.txt', '.md', '.py', '.js', '.html', '.css', '.json', '.xml', '.csv'}
-        return file_path.suffix.lower() in text_extensions
-
-    def _is_archive_file(self, file_path: Path) -> bool:
-        archive_extensions = {'.zip', '.rar', '.7z', '.tar', '.gz', '.bz2'}
-        return file_path.suffix.lower() in archive_extensions
-
-    def _categorize_file(self, file_path: Path) -> str:
-        """Categorize file based on extension. Config may be dict-like or provide get_categories()."""
-        categories = self._get_categories_from_config()
-        extension = file_path.suffix.lower()
-
-        for category, extensions in categories.items():
-            # allow extensions to be a list or comma-separated string
-            exts = []
-            if isinstance(extensions, (list, tuple, set)):
-                exts = [e.lower() for e in extensions]
-            elif isinstance(extensions, str):
-                exts = [e.strip().lower() for e in extensions.split(',') if e.strip()]
-
-            if extension in exts:
-                return category
-
-        return "Others"
-
-    def _update_statistics(self, stats: Dict[str, Any], file_info: Dict[str, Any]):
-        """Update scan statistics with file info"""
-        # Update total size
-        stats['total_size'] += file_info.get('size', 0)
-
-        # Update file types
-        ext = file_info.get('extension', '')
-        stats['file_types'][ext] = stats['file_types'].get(ext, 0) + 1
-
-        # Update categories
-        category = file_info.get('category', 'Others')
-        stats['categories'][category] = stats['categories'].get(category, 0) + 1
-
-        # Track empty files
-        if file_info.get('is_empty'):
-            stats['empty_files'].append({'path': file_info.get('path'), 'name': file_info.get('name')})
-
-        # Track for largest files (keep top 10)
-        lf = stats['largest_files']
-        cur = {'path': file_info.get('path'), 'name': file_info.get('name'), 'size': file_info.get('size', 0)}
-        if len(lf) < 10:
-            lf.append(cur)
-        else:
-            min_file = min(lf, key=lambda x: x['size'])
-            if cur['size'] > min_file['size']:
-                lf.remove(min_file)
-                lf.append(cur)
-
-        # Track duplicates by hash
-        hash_val = file_info.get('hash')
-        if hash_val:
-            dg = stats['duplicate_groups']
-            if hash_val not in dg:
-                dg[hash_val] = []
-            dg[hash_val].append({'path': file_info.get('path'), 'name': file_info.get('name'), 'size': file_info.get('size')})
-
-    def _finalize_statistics(self, stats: Dict[str, Any]):
-        """Finalize statistics after scanning"""
-        # Sort largest files by size
-        stats['largest_files'].sort(key=lambda x: x['size'], reverse=True)
-
-        # Remove non-duplicate groups
-        stats['duplicate_groups'] = {h: files for h, files in stats['duplicate_groups'].items() if len(files) > 1}
-
-        # Format total size
-        stats['total_size_formatted'] = self._format_size(stats.get('total_size', 0))
-
-    def _format_size(self, size_bytes: float) -> str:
-        """Format file size in human readable format"""
-        try:
-            for unit in ['B', 'KB', 'MB', 'GB', 'TB']:
-                if size_bytes < 1024.0:
-                    return f"{size_bytes:.1f} {unit}"
-                size_bytes /= 1024.0
-            return f"{size_bytes:.1f} PB"
-        except Exception:
-            return "0 B"
-
-    def cancel_scan(self):
-        """Cancel ongoing scan"""
-        self._scan_cancelled = True
-        self.logger.info("File scan cancelled")
-
-    def export_scan_results(self, scan_results: Dict[str, Any],
-                            output_path: Path, format_type: str = 'json') -> bool:
-        """Export scan results to file"""
-        try:
-            # Ensure parent dir exists
-            out_dir = output_path.parent
-            if not out_dir.exists():
-                out_dir.mkdir(parents=True, exist_ok=True)
-
-            if format_type.lower() == 'json':
-                with open(output_path, 'w', encoding='utf-8') as f:
-                    json.dump(scan_results, f, indent=2, ensure_ascii=False)
-
-            elif format_type.lower() == 'csv':
-                import csv
-                with open(output_path, 'w', newline='', encoding='utf-8') as f:
-                    writer = csv.writer(f)
-
-                    # Write header
-                    writer.writerow(['Path', 'Name', 'Size', 'Category', 'Modified', 'Hash'])
-
-                    # Write file data
-                    for file_info in scan_results.get('files', []):
-                        writer.writerow([
-                            file_info.get('path', ''),
-                            file_info.get('name', ''),
-                            file_info.get('size', ''),
-                            file_info.get('category', ''),
-                            file_info.get('modified', ''),
-                            file_info.get('hash', '')
-                        ])
-
-            self.logger.info(f"Scan results exported to {output_path}")
-            return True
-
-        except Exception:
-            self.logger.exception("Error exporting scan results")
-            return False
-
-    # ---------------------- Config helpers ----------------------
-    def _get_categories_from_config(self) -> Dict[str, Any]:
-        """Try to get categories mapping from config in a robust way."""
-        # If config is dict-like
-        try:
-            # Prefer method get_categories if provided
-            get_cats = getattr(self.config, 'get_categories', None)
-            if callable(get_cats):
-                cats = get_cats()
-                if isinstance(cats, dict):
-                    return cats
-
-            # Fallback to attribute
-            cats_attr = getattr(self.config, 'categories', None)
-            if isinstance(cats_attr, dict):
-                return cats_attr
-
-            # If config is a dict
-            if isinstance(self.config, dict):
-                return self.config.get('categories', {}) or {}
-
-        except Exception:
-            self.logger.exception("Error reading categories from config")
-
-        # Default categories (safe fallback)
-        return {
+    def __init__(self, categories=None, max_workers=4, hash_size_limit=100*1024*1024):
+        self.max_workers = max_workers
+        self.hash_size_limit = hash_size_limit
+        self.categories = categories or {
             'Images': ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.webp'],
             'Documents': ['.pdf', '.docx', '.doc', '.txt', '.md'],
             'Archives': ['.zip', '.tar', '.gz', '.bz2'],
             'Code': ['.py', '.js', '.java', '.cpp', '.html', '.css']
         }
+        self._cancelled = False
 
-    @staticmethod
-    def _safe_get(obj: Any, key: str, default: Any) -> Any:
-        """Helper to read simple dict-like config keys safely."""
+    def scan_directory(self, root_path: Path, recursive=True, include_hidden=False):
+        self._cancelled = False
+        files_to_scan = self._gather_files(root_path, recursive, include_hidden)
+        results = {
+            'directory': str(root_path),
+            'scan_time': datetime.now().isoformat(),
+            'files': [],
+            'statistics': {
+                'total_files': len(files_to_scan),
+                'total_size': 0,
+                'categories': {},
+                'largest_files': [],
+                'empty_files': [],
+                'duplicate_groups': {}
+            },
+            'errors': []
+        }
+        with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
+            future_map = {executor.submit(self._scan_file, f): f for f in files_to_scan}
+            for future in as_completed(future_map):
+                if self._cancelled:
+                    break
+                file_path = future_map[future]
+                try:
+                    file_info = future.result()
+                    if file_info:
+                        results['files'].append(file_info)
+                        # Debug print before update
+                        print(f"[DEBUG] BEFORE total_size update: {results['statistics']['total_size']}")
+                        self._update_statistics(results['statistics'], file_info)
+                        # Debug print after update
+                        print(f"[DEBUG] AFTER total_size update: {results['statistics']['total_size']}")
+                except Exception as err:
+                    results['errors'].append({
+                        'file': str(file_path),
+                        'error': str(err),
+                        'timestamp': datetime.now().isoformat()
+                    })
+
+        self._finalize_statistics(results['statistics'])
+        return results
+
+    def _gather_files(self, root_path: Path, recursive: bool, include_hidden: bool):
+        files = []
+        if recursive:
+            for p in root_path.rglob('*'):
+                try:
+                    if p.is_file() and (include_hidden or not p.name.startswith('.')):
+                        files.append(p)
+                except Exception as e:
+                    print(f"Error accessing file {p}: {e}")
+        else:
+            for p in root_path.iterdir():
+                try:
+                    if p.is_file() and (include_hidden or not p.name.startswith('.')):
+                        files.append(p)
+                except Exception as e:
+                    print(f"Error accessing file {p}: {e}")
+        files.sort()
+        return files
+
+    def _scan_file(self, file_path: Path):
+        stat = file_path.stat()
+        print(f"[DEBUG] Scanning file: {file_path}, size: {stat.st_size} bytes")
+        info = {
+            'path': str(file_path),
+            'name': file_path.name,
+            'size': stat.st_size,
+            'created': datetime.fromtimestamp(stat.st_ctime).isoformat(),
+            'modified': datetime.fromtimestamp(stat.st_mtime).isoformat(),
+            'accessed': datetime.fromtimestamp(stat.st_atime).isoformat(),
+            'extension': file_path.suffix.lower(),
+            'mime_type': mimetypes.guess_type(str(file_path))[0],
+            'is_empty': stat.st_size == 0,
+            'hash': None,
+            'metadata': {},
+            'category': 'Others'
+        }
+        if 0 < stat.st_size <= self.hash_size_limit:
+            info['hash'] = self._calculate_hash(file_path)
+
+        info['metadata'] = self._extract_metadata(file_path)
+        info['category'] = self._categorize_file(file_path.suffix.lower())
+        return info
+
+    def _calculate_hash(self, file_path: Path, algorithm='md5'):
+        h = hashlib.new(algorithm)
+        with open(file_path, 'rb') as f:
+            for chunk in iter(lambda: f.read(8192), b''):
+                h.update(chunk)
+        return h.hexdigest()
+
+    def _extract_metadata(self, file_path: Path):
+        metadata = {}
+        suffix = file_path.suffix.lower()
+
         try:
-            if isinstance(obj, dict):
-                return obj.get(key, default)
-            return getattr(obj, key, default)
-        except Exception:
-            return default
+            if PIL_AVAILABLE and suffix in self.categories.get('Images', []):
+                with Image.open(file_path) as img:
+                    metadata['dimensions'] = f"{img.width}x{img.height}"
+                    metadata['format'] = img.format
+                    metadata['mode'] = img.mode
+                    exif = getattr(img, '_getexif', None)
+                    if callable(exif):
+                        exif_data = exif()
+                        if isinstance(exif_data, dict):
+                            metadata['exif'] = {TAGS.get(tag, tag): str(val) for tag, val in exif_data.items()}
+            elif suffix in self.categories.get('Code', []):
+                with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                    sample = f.read(2048)
+                    metadata['line_count'] = sample.count('\n') + 1
+                    metadata['char_count'] = len(sample)
+                    metadata['language'] = suffix.lstrip('.')
+            elif suffix in self.categories.get('Archives', []):
+                if suffix == '.zip':
+                    import zipfile
+                    with zipfile.ZipFile(file_path) as zf:
+                        metadata['file_count'] = len(zf.namelist())
+        except Exception as e:
+            metadata['error'] = str(e)
+
+        return metadata
+
+    def _categorize_file(self, suffix: str):
+        for category, ext_list in self.categories.items():
+            if suffix in ext_list:
+                return category
+        return "Others"
+
+    def _update_statistics(self, stats, file_info):
+        size = file_info.get('size', 0)
+        if 'total_size' not in stats or not isinstance(stats['total_size'], (int, float)):
+            stats['total_size'] = 0
+        print(f"[DEBUG] Adding file size: {size} bytes (file: {file_info.get('name')})")
+        stats['total_size'] += size
+        category = file_info.get('category', 'Others')
+        stats['categories'][category] = stats['categories'].get(category, 0) + 1
+        if file_info.get('is_empty'):
+            stats['empty_files'].append(file_info)
+        largest = stats['largest_files']
+        current = {'path': file_info['path'], 'name': file_info['name'], 'size': size}
+        largest.append(current)
+        largest.sort(key=lambda x: x['size'], reverse=True)
+        if len(largest) > 10:
+            largest.pop()
+
+        h = file_info.get('hash', None)
+        if h:
+            if 'duplicate_groups' not in stats:
+                stats['duplicate_groups'] = {}
+            stats['duplicate_groups'].setdefault(h, []).append(current)
+
+    def _finalize_statistics(self, stats):
+        stats['duplicate_groups'] = {h: lst for h, lst in stats.get('duplicate_groups', {}).items() if len(lst) > 1}
+        total_size = stats.get('total_size', 0)
+        print(f"[DEBUG] Final total size in bytes: {total_size}")
+        stats['total_size_human'] = self._format_size(total_size)
+        print(f"[DEBUG] Formatted total size: {stats['total_size_human']}")
+
+    def _format_size(self, size_bytes):
+        units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
+        size = float(size_bytes)
+        for unit in units:
+            if size < 1024.0:
+                return f"{size:,.2f} {unit}"
+            size /= 1024.0
+        return f"{size:,.2f} {units[-1]}"
+
+    def cancel_scan(self):
+        self._cancelled = True
 
 
 class SystemScanner:
-    """System-wide file scanning and analysis"""
+    """System-wide scanner that uses FileScanner to scan common user directories"""
 
-    def __init__(self, config: Any):
-        self.config = config
-        self.logger = logging.getLogger(__name__)
-        self.file_scanner = FileScanner(config)
+    def __init__(self, file_scanner=None):
+        self.file_scanner = file_scanner or FileScanner(max_workers=4)
 
-    def scan_system_directories(self) -> Dict[str, Any]:
-        """Scan common system directories for organization opportunities"""
+    def scan_common_directories(self):
         common_dirs = [
             Path.home() / "Downloads",
             Path.home() / "Desktop",
@@ -492,78 +212,23 @@ class SystemScanner:
             Path.home() / "Videos",
             Path.home() / "Music"
         ]
-
-        system_scan: Dict[str, Any] = {
-            'scan_time': datetime.now().isoformat(),
-            'directories': {},
-            'summary': {
-                'total_files': 0,
-                'total_size': 0,
-                'organization_opportunities': []
-            }
-        }
-
+        results = {}
         for directory in common_dirs:
             if directory.exists():
-                try:
-                    scan_result = self.file_scanner.scan_directory(directory, recursive=False)
-                    system_scan['directories'][str(directory)] = scan_result
+                results[str(directory)] = self.file_scanner.scan_directory(directory, recursive=False)
+        return results
 
-                    # Update summary
-                    system_scan['summary']['total_files'] += scan_result['statistics'].get('total_files', 0)
-                    system_scan['summary']['total_size'] += scan_result['statistics'].get('total_size', 0)
 
-                    # Identify organization opportunities
-                    if scan_result['statistics'].get('total_files', 0) > 20:
-                        system_scan['summary']['organization_opportunities'].append({
-                            'directory': str(directory),
-                            'file_count': scan_result['statistics'].get('total_files', 0),
-                            'reason': 'High file count - could benefit from organization'
-                        })
+if __name__ == "__main__":
+    import json
 
-                    if len(scan_result['statistics'].get('duplicate_groups', {})) > 0:
-                        system_scan['summary']['organization_opportunities'].append({
-                            'directory': str(directory),
-                            'duplicate_groups': len(scan_result['statistics'].get('duplicate_groups', {})),
-                            'reason': 'Contains duplicate files'
-                        })
+    fs = FileScanner(max_workers=6)
+    path_to_scan = Path.home()  # Change this path as needed
+    print("Starting scan...")
+    result = fs.scan_directory(path_to_scan)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
 
-                except Exception:
-                    self.logger.exception(f"Error scanning {directory}")
-
-        return system_scan
-
-    def find_large_files(self, min_size_mb: int = 100) -> List[Dict[str, Any]]:
-        """Find large files across the system"""
-        large_files: List[Dict[str, Any]] = []
-        min_size_bytes = min_size_mb * 1024 * 1024
-
-        search_paths = [
-            Path.home(),
-            Path('/tmp') if Path('/tmp').exists() else None,
-            Path('C:/Temp') if Path('C:/Temp').exists() else None
-        ]
-
-        for search_path in search_paths:
-            if search_path and search_path.exists():
-                try:
-                    for file_path in search_path.rglob('*'):
-                        if file_path.is_file():
-                            try:
-                                size = file_path.stat().st_size
-                                if size >= min_size_bytes:
-                                    large_files.append({
-                                        'path': str(file_path),
-                                        'name': file_path.name,
-                                        'size': size,
-                                        'size_formatted': self.file_scanner._format_size(size),
-                                        'modified': datetime.fromtimestamp(file_path.stat().st_mtime).isoformat()
-                                    })
-                            except Exception:
-                                continue
-                except Exception:
-                    self.logger.exception(f"Error searching for large files in {search_path}")
-
-        # Sort by size (largest first)
-        large_files.sort(key=lambda x: x['size'], reverse=True)
-        return large_files[:50]  # Return top 50
+    ss = SystemScanner()
+    sys_res = ss.scan_common_directories()
+    print("System directories scan results:")
+    print(json.dumps(sys_res, indent=2, ensure_ascii=False))

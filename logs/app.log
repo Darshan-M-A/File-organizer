@@ -1800,3 +1800,123 @@ Traceback (most recent call last):
 PIL.UnidentifiedImageError: cannot identify image file 'D:\\test_files\\photo.jpg'
 2025-10-06 10:00:13,390 - modules.scanner - INFO - Directory scan completed in 0.47 seconds
 2025-10-06 10:05:57,665 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 14:50:36,800 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 14:50:50,935 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 14:51:00,110 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 14:52:03,106 - modules.scanner - ERROR - Error extracting image metadata for C:\Users\darsh\OneDrive\Desktop\filesssss\photo.jpg
+Traceback (most recent call last):
+  File "c:\Users\darsh\OneDrive\Desktop\File-organizer\modules\scanner.py", line 217, in _extract_image_metadata
+    with Image.open(file_path) as img: # type: ignore
+  File "C:\Users\darsh\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\PIL\Image.py", line 3498, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file 'C:\\Users\\darsh\\OneDrive\\Desktop\\filesssss\\photo.jpg'
+2025-10-08 14:52:03,116 - modules.scanner - INFO - Directory scan completed in 1.05 seconds
+2025-10-08 14:52:03,291 - modules.scanner - INFO - Directory scan completed in 0.18 seconds
+2025-10-08 14:52:03,779 - modules.scanner - INFO - Directory scan completed in 0.49 seconds
+2025-10-08 14:52:41,304 - core.organizer - INFO - Counting files...
+2025-10-08 14:52:41,308 - core.organizer - INFO - Organizing: filesssss
+2025-10-08 14:52:41,308 - core.organizer - INFO - Processing: kyare.docx
+2025-10-08 14:52:41,324 - core.organizer - INFO - Processing: notes.txt
+2025-10-08 14:52:41,331 - core.organizer - INFO - Processing: odd.txt
+2025-10-08 14:52:41,341 - core.organizer - INFO - Processing: peakpx.jpg
+2025-10-08 14:52:41,346 - core.organizer - INFO - Processing: photo.jpg
+2025-10-08 14:52:41,354 - core.organizer - INFO - Processing: salary.xlsx
+2025-10-08 14:52:41,370 - core.organizer - INFO - Processing: sample.docx
+2025-10-08 14:52:41,370 - core.organizer - INFO - Processing: Screen Recording 2025-09-11 202212.mp4
+2025-10-08 14:52:41,378 - core.organizer - INFO - Processing: test.docx
+2025-10-08 14:52:41,387 - core.organizer - INFO - Processing: test.pptx
+2025-10-08 14:52:41,387 - core.organizer - INFO - Processing: testing empty.pptx
+2025-10-08 14:52:41,402 - core.organizer - INFO - Processing: video.mp4
+2025-10-08 14:52:41,402 - core.organizer - INFO - Processing: yup.py
+2025-10-08 14:52:41,418 - core.organizer - INFO - Processing: zipzapzup.zip
+2025-10-08 14:52:41,434 - core.organizer - INFO - Organization complete! Organized 16 files
+2025-10-08 14:53:11,985 - core.organizer - INFO - Counting files...
+2025-10-08 14:53:11,985 - core.organizer - INFO - Organizing: filesssss
+2025-10-08 14:53:11,985 - core.organizer - WARNING - Path does not exist: C:/Users/darsh/OneDrive/Pictures/pexels-mohamed-arif-13136179.jpg
+2025-10-08 14:53:11,985 - core.organizer - WARNING - Path does not exist: C:/Users/darsh/Videos/bmw-m6-black.3840x2160.mp4
+2025-10-08 14:53:11,985 - core.organizer - INFO - Organization complete! Organized 0 files
+2025-10-08 14:54:51,065 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 14:55:04,134 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 14:56:17,651 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 14:57:53,087 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:19:49,157 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:19:49,406 - root - ERROR - Failed to start application: cannot import name 'SystemScanner' from 'modules.scanner' (c:\Users\darsh\OneDrive\Desktop\File-organizer\modules\scanner.py)
+2025-10-08 15:22:31,386 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:22:31,638 - root - ERROR - Failed to start application: cannot import name 'SystemScanner' from 'modules.scanner' (c:\Users\darsh\OneDrive\Desktop\File-organizer\modules\scanner.py)
+2025-10-08 15:26:40,587 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:35:20,505 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:35:20,672 - root - ERROR - Failed to start application: cannot import name 'SystemScanner' from 'modules.scanner' (c:\Users\darsh\OneDrive\Desktop\File-organizer\modules\scanner.py)
+2025-10-08 15:39:47,638 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:39:59,653 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:44:22,640 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:51:59,391 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 15:57:25,728 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:01:51,562 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:05:17,434 - core.organizer - INFO - Counting files...
+2025-10-08 16:05:17,437 - core.organizer - INFO - Organizing: filesssss
+2025-10-08 16:05:17,439 - core.organizer - INFO - Processing: kyare.docx
+2025-10-08 16:05:17,452 - core.organizer - INFO - Processing: notes.txt
+2025-10-08 16:05:17,457 - core.organizer - INFO - Processing: odd.txt
+2025-10-08 16:05:17,466 - core.organizer - INFO - Processing: peakpx.jpg
+2025-10-08 16:05:17,479 - core.organizer - INFO - Processing: photo.jpg
+2025-10-08 16:05:17,479 - core.organizer - INFO - Processing: salary.xlsx
+2025-10-08 16:05:17,496 - core.organizer - INFO - Processing: sample.docx
+2025-10-08 16:05:17,504 - core.organizer - INFO - Processing: Screen Recording 2025-09-11 202212.mp4
+2025-10-08 16:05:17,511 - core.organizer - INFO - Processing: test.docx
+2025-10-08 16:05:17,516 - core.organizer - INFO - Processing: test.pptx
+2025-10-08 16:05:17,527 - core.organizer - INFO - Processing: testing empty.pptx
+2025-10-08 16:05:17,531 - core.organizer - INFO - Processing: video.mp4
+2025-10-08 16:05:17,542 - core.organizer - INFO - Processing: yup.py
+2025-10-08 16:05:17,542 - core.organizer - INFO - Processing: zipzapzup.zip
+2025-10-08 16:05:17,542 - core.organizer - INFO - Organization complete! Organized 14 files
+2025-10-08 16:05:49,102 - core.organizer - INFO - Counting files...
+2025-10-08 16:05:49,102 - core.organizer - INFO - Organizing: filesssss
+2025-10-08 16:05:49,102 - core.organizer - INFO - Processing: kyare.docx
+2025-10-08 16:05:49,118 - core.organizer - INFO - Processing: notes.txt
+2025-10-08 16:05:49,125 - core.organizer - INFO - Processing: odd.txt
+2025-10-08 16:05:49,133 - core.organizer - INFO - Processing: peakpx.jpg
+2025-10-08 16:05:49,133 - core.organizer - INFO - Processing: photo.jpg
+2025-10-08 16:05:49,153 - core.organizer - INFO - Processing: salary.xlsx
+2025-10-08 16:05:49,165 - core.organizer - INFO - Processing: sample.docx
+2025-10-08 16:05:49,165 - core.organizer - INFO - Processing: Screen Recording 2025-09-11 202212.mp4
+2025-10-08 16:05:49,180 - core.organizer - INFO - Processing: test.docx
+2025-10-08 16:05:49,180 - core.organizer - INFO - Processing: test.pptx
+2025-10-08 16:05:49,180 - core.organizer - INFO - Processing: testing empty.pptx
+2025-10-08 16:05:49,197 - core.organizer - INFO - Processing: video.mp4
+2025-10-08 16:05:49,197 - core.organizer - INFO - Processing: yup.py
+2025-10-08 16:05:49,213 - core.organizer - INFO - Processing: zipzapzup.zip
+2025-10-08 16:05:49,213 - core.organizer - INFO - Organization complete! Organized 14 files
+2025-10-08 16:14:57,048 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:17:31,181 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:18:29,053 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:19:02,980 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:20:03,080 - core.organizer - INFO - Counting files...
+2025-10-08 16:20:03,087 - core.organizer - INFO - Organizing: filesssss
+2025-10-08 16:20:03,090 - core.organizer - INFO - Processing: kyare.docx
+2025-10-08 16:20:03,103 - core.organizer - INFO - Processing: notes.txt
+2025-10-08 16:20:03,114 - core.organizer - INFO - Processing: odd.txt
+2025-10-08 16:20:03,123 - core.organizer - INFO - Processing: peakpx.jpg
+2025-10-08 16:20:03,135 - core.organizer - INFO - Processing: photo.jpg
+2025-10-08 16:20:03,144 - core.organizer - INFO - Processing: salary.xlsx
+2025-10-08 16:20:03,151 - core.organizer - INFO - Processing: sample.docx
+2025-10-08 16:20:03,160 - core.organizer - INFO - Processing: Screen Recording 2025-09-11 202212.mp4
+2025-10-08 16:20:03,170 - core.organizer - INFO - Processing: test.docx
+2025-10-08 16:20:03,170 - core.organizer - INFO - Processing: test.pptx
+2025-10-08 16:20:03,185 - core.organizer - INFO - Processing: testing empty.pptx
+2025-10-08 16:20:03,186 - core.organizer - INFO - Processing: video.mp4
+2025-10-08 16:20:03,186 - core.organizer - INFO - Processing: yup.py
+2025-10-08 16:20:03,201 - core.organizer - INFO - Processing: zipzapzup.zip
+2025-10-08 16:20:03,201 - core.organizer - INFO - Organization complete! Organized 14 files
+2025-10-08 16:22:13,314 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:23:49,168 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:23:49,359 - root - ERROR - Failed to start application: MalwareDetector() takes no arguments
+2025-10-08 16:25:46,311 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:28:54,369 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:28:54,535 - root - ERROR - Failed to start application: __init__() takes 1 positional argument but 2 were given
+2025-10-08 16:28:56,919 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:28:57,061 - root - ERROR - Failed to start application: __init__() takes 1 positional argument but 2 were given
+2025-10-08 16:30:05,638 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:30:34,183 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:31:50,165 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:39:12,496 - __main__ - INFO - Starting File Organizer Pro
+2025-10-08 16:43:03,200 - __main__ - INFO - Starting File Organizer Pro

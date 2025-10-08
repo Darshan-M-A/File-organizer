@@ -693,7 +693,7 @@ class AboutDialog:
 with automatic categorization, scheduling, and advanced features.
 
 Features:
-• Multi-folder organization with drag & drop
+• Multi-folder organization
 • Smart file categorization with custom rules
 • Real-time monitoring and scheduling
 • Undo/rollback with SQLite logging
