@@ -559,17 +559,70 @@ class FileOrganizerApp:
         dialog = MailSetupDialog(self.root, self.config, self.theme_manager)
         if dialog.result:
             self.log_to_console("Email settings configured", "green")
+            
     
+    from tkinter import messagebox
+
     def _show_scan_results(self, scan_results):
-        """Show file scan results"""
-        total_files = sum(result.get('statistics', {}).get('total_files', 0) for result in scan_results)
-        total_size = sum(result.get('statistics', {}).get('total_size', 0) for result in scan_results)
-        
-        message = f"Scan complete!\nFiles scanned: {total_files}\nTotal size: {self._format_size(total_size)}"
+        """Display a summary popup for one or more scan results."""
+
+        # Handle both single and list cases
+        if isinstance(scan_results, list):
+            total_files = 0
+            total_size = 0
+            total_errors = 0
+            total_duplicates = 0
+            total_duration = 0.0
+
+            for result in scan_results:
+                stats = result.get("statistics", {})
+                total_files += stats.get("total_files", 0)
+                total_size += stats.get("total_size", 0)
+                total_duplicates += len(stats.get("duplicate_groups", {}))
+                total_errors += len(result.get("errors", []))
+                total_duration += result.get("scan_duration", 0.0)
+
+            # Format total size nicely
+            total_size_formatted = self.file_scanner._format_size(total_size) \
+                if hasattr(self, "file_scanner") else f"{total_size/1024:.1f} KB"
+
+            msg_lines = [
+                "Scan complete!",
+                f"Directories scanned: {len(scan_results)}",
+                f"Files scanned: {total_files}",
+                f"Total size: {total_size_formatted}",
+                f"Time taken: {total_duration:.2f} sec"
+            ]
+            if total_errors > 0:
+                msg_lines.append(f"Errors: {total_errors}")
+            if total_duplicates > 0:
+                msg_lines.append(f"Duplicate groups: {total_duplicates}")
+
+        else:
+            # Single scan dictionary
+            stats = scan_results.get("statistics", {})
+            errors = scan_results.get("errors", [])
+            total_files = stats.get("total_files", 0)
+            total_size = stats.get("total_size_formatted", "0 KB")
+            duplicate_groups = len(stats.get("duplicate_groups", {}))
+            error_count = len(errors)
+            duration = scan_results.get("scan_duration", 0.0)
+
+            msg_lines = [
+                "Scan complete!",
+                f"Files scanned: {total_files}",
+                f"Total size: {total_size}",
+                f"Time taken: {duration:.2f} sec"
+            ]
+            if error_count > 0:
+                msg_lines.append(f"Errors: {error_count}")
+            if duplicate_groups > 0:
+                msg_lines.append(f"Duplicate groups: {duplicate_groups}")
+
+        # Show final popup
+        message = "\n".join(msg_lines)
         messagebox.showinfo("Scan Complete", message)
-        
-        self.log_to_console(f"File scan complete - {total_files} files analyzed", "green")
-        self._update_status("Scan complete")
+
     
     def _show_malware_results(self, scan_results):
         """Show malware scan results"""

@@ -1,19 +1,21 @@
 """
-File Scanner Module
-Advanced file scanning, analysis, and metadata extraction
+File Scanner Module (patched)
 
-This revised version fixes Pylance warnings and hardens runtime behaviour
-- Ensures Image and TAGS are always defined (even if Pillow isn't installed)
-- Avoids direct access to private attributes without safe guards
-- More robust config handling for categories
-- Better typing and small defensive improvements
+This version is based on the user's original file (scanner.py). Key fixes:
+- Robust archive handling (checks zip/tar validity before opening, avoids BadZipFile propagation)
+- Skips obvious system files (Recycle Bin/System Volume Information) for archive inspection
+- Handles tar/gz/bz2 archives using tarfile when possible
+- Avoids inspecting very large archives to prevent long hangs / excessive memory
+- Better logging and structured metadata on invalid/unsupported archives
+
+Apply this file by replacing your existing scanner.py with this content.
 """
 
 import os
 import hashlib
 import mimetypes
 from pathlib import Path
-from typing import Dict, List, Optional, Any, Tuple, Set,cast
+from typing import Dict, List, Optional, Any, Tuple, Set, cast
 import logging
 from datetime import datetime
 import json
@@ -35,6 +37,9 @@ except Exception:  # broad except as we want to be robust when PIL missing
 
 class FileScanner:
     """Advanced file scanner with metadata extraction and analysis"""
+
+    # maximum archive size to inspect in bytes (default 2 GiB)
+    MAX_ARCHIVE_INSPECT_SIZE = 2 * 1024 * 1024 * 1024
 
     def __init__(self, config: Any):
         self.config = config
@@ -214,37 +219,43 @@ class FileScanner:
             return metadata
 
         try:
-            with Image.open(file_path) as img: # type: ignore
-                # Basic image properties
-                width = getattr(img, "width", None)
-                height = getattr(img, "height", None)
-                if width is not None and height is not None:
-                    metadata["dimensions"] = f"{width}x{height}"
+            # Quick sanity check – read first 512 bytes to confirm it looks like an image
+            with open(file_path, 'rb') as f:
+                header = f.read(512)
+                if not header or not any(sig in header for sig in [b'\xff\xd8', b'PNG', b'GIF']):
+                    # Not a recognizable image header
+                    self.logger.debug(f"Skipping invalid image header: {file_path}")
+                    metadata['valid'] = False
+                    metadata['error'] = 'unrecognized image header'
+                    return metadata
 
-                metadata["format"] = getattr(img, "format", None)
-                metadata["mode"] = getattr(img, "mode", None)
+            # Safe open
+            with Image.open(file_path) as img:  # type: ignore
+                img.verify()  # quick check for corruption
+                img.close()
+                # reopen after verify to read info
+                with Image.open(file_path) as img2: # type: ignore
+                    width, height = getattr(img2, "width", None), getattr(img2, "height", None)
+                    if width and height:
+                        metadata["dimensions"] = f"{width}x{height}"
+                    metadata["format"] = getattr(img2, "format", None)
+                    metadata["mode"] = getattr(img2, "mode", None)
 
-                # Extract EXIF data (if available)
-                exif_func = getattr(img, "_getexif", None)
-                if callable(exif_func):
-                    try:
+                    # EXIF extraction
+                    exif_func = getattr(img2, "_getexif", None)
+                    if callable(exif_func):
                         exif_result = exif_func()
-                    except Exception:
-                        exif_result = None
+                        if isinstance(exif_result, dict):
+                            exif_data = {str(TAGS.get(t, t)): str(v) for t, v in exif_result.items()}
+                            if exif_data:
+                                metadata["exif"] = exif_data
+                    metadata["valid"] = True
 
-                    if isinstance(exif_result, dict):  # ✅ type narrowed
-                        exif_data: Dict[str, Any] = {}
-                        for tag_id, value in exif_result.items():
-                            try:
-                                tag = TAGS.get(tag_id, tag_id)
-                                exif_data[str(tag)] = str(value)
-                            except Exception:
-                                continue
-                        if exif_data:
-                            metadata["exif"] = exif_data
-
-        except Exception:
-            self.logger.exception(f"Error extracting image metadata for {file_path}")
+        except Exception as e:
+            # Don't raise — just record and move on
+            self.logger.debug(f"Skipping unreadable image {file_path}: {e}")
+            metadata['valid'] = False
+            metadata['error'] = str(e)
 
         return metadata
 
@@ -274,27 +285,140 @@ class FileScanner:
         return metadata
 
     def _extract_archive_metadata(self, file_path: Path) -> Dict[str, Any]:
-        """Extract archive metadata"""
+        """Extract archive metadata safely and defensively.
+
+        - Uses zipfile.is_zipfile / tarfile.is_tarfile before opening
+        - Skips obvious system directories like $RECYCLE.BIN and "System Volume Information"
+        - Avoids inspecting very large archives (configurable via MAX_ARCHIVE_INSPECT_SIZE)
+        - Returns structured metadata with 'valid' flag and helpful 'error' or 'warning' keys
+        """
         metadata: Dict[str, Any] = {}
 
         try:
-            if file_path.suffix.lower() == '.zip':
+            suffix = file_path.suffix.lower()
+
+            # Skip inspecting archives located in well-known system folders to avoid weird files
+            try:
+                parts_lower = [p.lower() for p in file_path.parts]
+                if any(p.startswith('$recycle.bin') or p == 'system volume information' for p in parts_lower):
+                    self.logger.debug(f"Skipping archive inspection for system file: {file_path}")
+                    return metadata
+            except Exception:
+                # if parts access fails for any reason, we continue with caution
+                pass
+
+            # ZIP handling
+            if suffix == '.zip':
                 import zipfile
-                with zipfile.ZipFile(file_path, 'r') as zf:
+
+                # quick validation
+                try:
+                    if not zipfile.is_zipfile(file_path):
+                        metadata['archive_type'] = 'zip'
+                        metadata['valid'] = False
+                        metadata['error'] = 'not a valid zip file'
+                        return metadata
+                except Exception as e:
+                    # If is_zipfile fails due to I/O/permissions we mark invalid but don't raise
+                    self.logger.warning(f"zipfile.is_zipfile() failed for {file_path}: {e}")
                     metadata['archive_type'] = 'zip'
-                    metadata['file_count'] = len(zf.namelist())
-                    metadata['compressed_size'] = file_path.stat().st_size
+                    metadata['valid'] = False
+                    metadata['error'] = 'is_zipfile check failed'
+                    return metadata
 
-                    # Calculate uncompressed size
-                    uncompressed_size = sum(info.file_size for info in zf.infolist())
-                    metadata['uncompressed_size'] = uncompressed_size
+                # check size before attempting to open
+                try:
+                    comp_size = file_path.stat().st_size
+                except Exception:
+                    comp_size = None
 
-                    if uncompressed_size > 0:
-                        compression_ratio = (metadata['compressed_size'] / uncompressed_size) * 100
-                        metadata['compression_ratio'] = f"{compression_ratio:.1f}%"
+                if comp_size and comp_size > self.MAX_ARCHIVE_INSPECT_SIZE:
+                    metadata['archive_type'] = 'zip'
+                    metadata['valid'] = True
+                    metadata['compressed_size'] = comp_size
+                    metadata['warning'] = f"Archive too large to inspect ({self._format_size(comp_size)})"
+                    return metadata
+
+                # safe open
+                try:
+                    with zipfile.ZipFile(file_path, 'r') as zf:
+                        metadata['archive_type'] = 'zip'
+                        metadata['valid'] = True
+                        namelist = zf.namelist()
+                        metadata['file_count'] = len(namelist)
+                        metadata['compressed_size'] = comp_size if comp_size is not None else file_path.stat().st_size
+
+                        # Calculate uncompressed size with defensive coding
+                        try:
+                            uncompressed_size = sum((info.file_size for info in zf.infolist()))
+                        except Exception:
+                            uncompressed_size = 0
+
+                        metadata['uncompressed_size'] = uncompressed_size
+                        if uncompressed_size > 0:
+                            compression_ratio = (metadata['compressed_size'] / uncompressed_size) * 100
+                            metadata['compression_ratio'] = f"{compression_ratio:.1f}%"
+                except zipfile.BadZipFile as bz:
+                    self.logger.warning(f"Bad zip file ({file_path}): {bz}")
+                    metadata['archive_type'] = 'zip'
+                    metadata['valid'] = False
+                    metadata['error'] = 'bad zip file'
+                except Exception:
+                    self.logger.exception(f"Error reading zip archive {file_path}")
+                    metadata['archive_type'] = 'zip'
+                    metadata.setdefault('error', 'exception while reading zip')
+
+            # TAR / GZ / BZ2 handling using tarfile
+            elif suffix in {'.tar', '.gz', '.bz2', '.tgz'}:
+                import tarfile
+                try:
+                    if not tarfile.is_tarfile(file_path):
+                        metadata['archive_type'] = suffix.lstrip('.')
+                        metadata['valid'] = False
+                        metadata['error'] = 'not a valid tar-like archive'
+                        return metadata
+                except Exception as e:
+                    self.logger.warning(f"tarfile.is_tarfile() failed for {file_path}: {e}")
+                    metadata['archive_type'] = suffix.lstrip('.')
+                    metadata['valid'] = False
+                    metadata['error'] = 'is_tarfile check failed'
+                    return metadata
+
+                try:
+                    with tarfile.open(file_path, 'r:*') as tf:
+                        members = tf.getmembers()
+                        metadata['archive_type'] = 'tar'
+                        metadata['valid'] = True
+                        metadata['file_count'] = len(members)
+                        try:
+                            metadata['compressed_size'] = file_path.stat().st_size
+                        except Exception:
+                            metadata['compressed_size'] = None
+
+                        try:
+                            uncompressed_size = sum((m.size for m in members if hasattr(m, 'size')))
+                        except Exception:
+                            uncompressed_size:Any = 0
+
+                        metadata['uncompressed_size'] = uncompressed_size
+                        if uncompressed_size > 0 and metadata.get('compressed_size'):
+                            compression_ratio = (metadata['compressed_size'] / uncompressed_size) * 100
+                            metadata['compression_ratio'] = f"{compression_ratio:.1f}%"
+                except Exception:
+                    self.logger.exception(f"Error reading tar archive {file_path}")
+                    metadata['archive_type'] = 'tar'
+                    metadata.setdefault('error', 'exception while reading tar archive')
+
+            # RAR / 7Z are not supported natively without extra libraries
+            elif suffix in {'.rar', '.7z'}:
+                metadata['archive_type'] = suffix.lstrip('.')
+                metadata['valid'] = False
+                metadata['error'] = 'unsupported archive type (no native parser)'
 
         except Exception:
-            self.logger.exception(f"Error extracting archive metadata for {file_path}")
+            # Catch-all to ensure we never propagate archive parsing exceptions
+            self.logger.exception(f"Unexpected error extracting archive metadata for {file_path}")
+            metadata.setdefault('error', 'unexpected exception during archive inspection')
 
         return metadata
 
